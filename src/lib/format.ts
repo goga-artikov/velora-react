@@ -27,4 +27,4 @@ export const imageUrl = (path?: string): string =>
 
 /** Seed qilingan original flakon rasmi (kolleksiya bannerlari uchun) */
 export const seedImage = (name: string): string =>
-  `${serverApi}/uploads/products/${name}.jpg`;
+  `${serverApi}/uploads/products/${name}.png`;

@@ -69,11 +69,11 @@ export default function Featured({ onAdd }: { onAdd: (item: CartItem) => void })
       </div>
 
       {/* katta flakon: issiq jigarrang fonda */}
-      <div className="grain relative flex min-h-[520px] items-center justify-center overflow-hidden bg-[radial-gradient(120%_90%_at_70%_10%,#fbf3ea_0%,#efdcc6_45%,#d9b994_100%)] lg:min-h-[680px]">
+      <div className="grain relative flex min-h-[520px] items-center justify-center overflow-hidden bg-[radial-gradient(120%_90%_at_70%_10%,#e08a3c_0%,#b8642a_30%,#5a3420_70%,#2b170d_100%)] lg:min-h-[680px]">
         <img
           src={imageUrl(product.productImages[0])}
           alt={`${product.productBrand} ${product.productName}`}
-          className="relative h-[70%] max-h-[560px] w-auto object-contain mix-blend-multiply"
+          className="relative h-[70%] max-h-[560px] w-auto object-contain drop-shadow-[0_40px_40px_rgba(0,0,0,0.45)]"
         />
       </div>
     </section>

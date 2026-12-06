@@ -20,18 +20,18 @@ export default function GiftBanner() {
           </Link>
         </div>
       </div>
-      <div className="grain relative min-h-[420px] overflow-hidden bg-[radial-gradient(80%_70%_at_50%_60%,#f7f1e8_0%,#e4d6c2_100%)]">
+      <div className="grain relative min-h-[420px] overflow-hidden bg-[radial-gradient(80%_70%_at_50%_60%,#3a3a3a_0%,#161616_70%)]">
         <img
           src={seedImage("oud-wood")}
           alt=""
           loading="lazy"
-          className="absolute bottom-[10%] left-[16%] h-[64%] object-contain mix-blend-multiply"
+          className="absolute bottom-[10%] left-[16%] h-[64%] object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,0.6)]"
         />
         <img
           src={seedImage("baccarat-rouge-540")}
           alt=""
           loading="lazy"
-          className="absolute bottom-[10%] right-[14%] h-[50%] object-contain mix-blend-multiply"
+          className="absolute bottom-[10%] right-[14%] h-[50%] object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,0.6)]"
         />
       </div>
     </section>
