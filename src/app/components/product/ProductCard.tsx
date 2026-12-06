@@ -43,7 +43,7 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
           src={imageUrl(product.productImages[0])}
           alt=""
           loading="lazy"
-          className="h-56 w-auto object-contain transition-transform duration-700 ease-out group-hover:-translate-y-1.5 sm:h-64"
+          className="h-56 w-auto object-contain mix-blend-multiply transition-transform duration-700 ease-out group-hover:-translate-y-1.5 sm:h-64"
         />
       </button>
 

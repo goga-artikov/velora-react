@@ -28,10 +28,10 @@ const adminRetriever = createSelector(retrieveAdmin, (admin) => ({ admin }));
 
 // Kolleksiyaga mos fon (ÉTHER'dagi rangli mahsulot fonlari kabi)
 const stageByCollection: Record<ProductCollection, string> = {
-  [ProductCollection.MEN]: "bg-[radial-gradient(100%_80%_at_50%_20%,#5d6a7a_0%,#2c3440_60%,#151a20_100%)]",
-  [ProductCollection.WOMEN]: "bg-[radial-gradient(100%_80%_at_50%_20%,#f3e4e0_0%,#d9c2bf_60%,#b69c99_100%)]",
-  [ProductCollection.UNISEX]: "bg-[radial-gradient(100%_80%_at_50%_20%,#dfe7ee_0%,#9fb7d1_60%,#6f87a1_100%)]",
-  [ProductCollection.NICHE]: "bg-[radial-gradient(100%_80%_at_50%_20%,#e08a3c_0%,#b8642a_35%,#5a3420_75%,#2b170d_100%)]",
+  [ProductCollection.MEN]: "bg-[radial-gradient(100%_80%_at_50%_20%,#f4f5f7_0%,#dfe2e6_60%,#c5cad1_100%)]",
+  [ProductCollection.WOMEN]: "bg-[radial-gradient(100%_80%_at_50%_20%,#fbf1ee_0%,#efdcd7_60%,#dcc0ba_100%)]",
+  [ProductCollection.UNISEX]: "bg-[radial-gradient(100%_80%_at_50%_20%,#f3f6f9_0%,#dbe5ee_60%,#bccddd_100%)]",
+  [ProductCollection.NICHE]: "bg-[radial-gradient(100%_80%_at_50%_20%,#fbf3ea_0%,#efdcc6_55%,#d9b994_100%)]",
 };
 
 interface ChosenProductProps {
@@ -83,13 +83,13 @@ export default function ChosenProduct(props: ChosenProductProps) {
     <div className="grid lg:grid-cols-2">
       {/* chap: flakon sahnasi */}
       <div className={`grain relative flex min-h-[70vh] flex-col items-center justify-center overflow-hidden lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] ${stageByCollection[chosenProduct.productCollection]}`}>
-        <Link to="/products" className="absolute left-5 top-5 flex items-center gap-2 text-[12px] text-paper mix-blend-difference sm:left-8">
+        <Link to="/products" className="absolute left-5 top-5 flex items-center gap-2 text-[12px] text-ink sm:left-8">
           <ArrowLeft size={14} strokeWidth={1.4} /> All perfumes
         </Link>
         <img
           src={imageUrl(chosenProduct.productImages[activeImage])}
           alt={`${chosenProduct.productBrand} ${chosenProduct.productName}`}
-          className="relative h-[68%] max-h-[620px] w-auto object-contain drop-shadow-[0_40px_40px_rgba(0,0,0,0.4)]"
+          className="relative h-[68%] max-h-[620px] w-auto object-contain mix-blend-multiply"
         />
         {chosenProduct.productImages.length > 1 && (
           <div className="absolute bottom-6 flex gap-2">
@@ -101,7 +101,7 @@ export default function ChosenProduct(props: ChosenProductProps) {
                 onClick={() => setActiveImage(index)}
                 className={`h-14 w-12 bg-card/70 p-1 ring-1 ${index === activeImage ? "ring-ink" : "ring-transparent"}`}
               >
-                <img src={imageUrl(image)} alt="" className="h-full w-full object-contain" />
+                <img src={imageUrl(image)} alt="" className="h-full w-full object-contain mix-blend-multiply" />
               </button>
             ))}
           </div>

@@ -30,7 +30,7 @@ export default function OrderCard({ order, actions }: OrderCardProps) {
           return (
             <li key={item._id} className="flex items-center gap-4 py-4">
               <div className="grid h-16 w-14 shrink-0 place-items-center bg-paper">
-                <img src={imageUrl(product?.productImages[0])} alt="" className="h-14 object-contain" />
+                <img src={imageUrl(product?.productImages[0])} alt="" className="h-14 object-contain mix-blend-multiply" />
               </div>
               <div className="flex-1">
                 <p className="text-[11px] text-stone">{product?.productBrand}</p>

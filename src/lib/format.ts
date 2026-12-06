@@ -23,4 +23,8 @@ export const collectionLabel = (collection: ProductCollection): string => {
 
 /** Backend'dagi rasm yo'li -> to'liq URL */
 export const imageUrl = (path?: string): string =>
-  path ? `${serverApi}/${path}` : "/img/gypsy-water.webp";
+  path ? `${serverApi}/${path}` : "/favicon.svg";
+
+/** Seed qilingan original flakon rasmi (kolleksiya bannerlari uchun) */
+export const seedImage = (name: string): string =>
+  `${serverApi}/uploads/products/${name}.jpg`;

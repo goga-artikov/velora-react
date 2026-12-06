@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { seedImage } from "../../../lib/format";
 
 export default function GiftBanner() {
   return (
@@ -19,18 +20,18 @@ export default function GiftBanner() {
           </Link>
         </div>
       </div>
-      <div className="grain relative min-h-[420px] overflow-hidden bg-[radial-gradient(80%_70%_at_50%_60%,#3a3a3a_0%,#161616_70%)]">
+      <div className="grain relative min-h-[420px] overflow-hidden bg-[radial-gradient(80%_70%_at_50%_60%,#f7f1e8_0%,#e4d6c2_100%)]">
         <img
-          src="/img/oud-wood.webp"
+          src={seedImage("oud-wood")}
           alt=""
           loading="lazy"
-          className="absolute bottom-[8%] left-[18%] h-[66%] object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,0.6)]"
+          className="absolute bottom-[10%] left-[16%] h-[64%] object-contain mix-blend-multiply"
         />
         <img
-          src="/img/baccarat-rouge-540.webp"
+          src={seedImage("baccarat-rouge-540")}
           alt=""
           loading="lazy"
-          className="absolute bottom-[4%] right-[16%] h-[52%] object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,0.6)]"
+          className="absolute bottom-[10%] right-[14%] h-[50%] object-contain mix-blend-multiply"
         />
       </div>
     </section>

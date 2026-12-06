@@ -99,7 +99,7 @@ export default function Basket(props: BasketProps) {
               {cartItems.map((item: CartItem) => (
                 <li key={item._id} className="flex gap-4 py-5">
                   <div className="grid h-24 w-20 shrink-0 place-items-center bg-card">
-                    <img src={imageUrl(item.image)} alt="" className="h-20 object-contain" />
+                    <img src={imageUrl(item.image)} alt="" className="h-20 object-contain mix-blend-multiply" />
                   </div>
                   <div className="flex flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2">
