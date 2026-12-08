@@ -8,6 +8,7 @@ import { Messages } from "../../../lib/config";
 import { OrderStatus } from "../../../lib/enums/order.enum";
 import { useGlobals } from "../../components/hooks/useGlobals";
 import OrderService from "../../services/OrderService";
+import MemberService from "../../services/MemberService";
 import { sweetConfirm, sweetErrorHandling } from "../../../lib/sweetAlert";
 import { T } from "../../../lib/types/common";
 import OrderCard from "./OrderCard";
@@ -21,7 +22,7 @@ interface PausedOrderProps {
 
 export default function PausedOrders(props: PausedOrderProps) {
   const { setValue } = props;
-  const { authMember, setOrderBuilder } = useGlobals();
+  const { authMember, setAuthMember, setOrderBuilder } = useGlobals();
   const pausedOrders = useSelector(pausedOrdersRetriever);
   const { t } = useTranslation();
 
@@ -69,6 +70,13 @@ export default function PausedOrders(props: PausedOrderProps) {
         await order.updateOrder(input);
         setValue("2");
         setOrderBuilder(new Date());
+
+        // to'lovdan keyin backend 1 ball qo'shdi — yangi ballni olib, sahifadagi ma'lumotni yangilaymiz
+        const member = new MemberService();
+        member
+          .getMemberDetail()
+          .then((data) => setAuthMember(data))
+          .catch((err) => console.log(err));
       }
     } catch (err) {
       console.log(err);

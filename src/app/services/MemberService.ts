@@ -98,6 +98,19 @@ class MemberService {
     }
   }
 
+  /** Bazadagi eng so'nggi ma'lumot (masalan, to'lovdan keyin oshgan ball) */
+  public async getMemberDetail(): Promise<Member> {
+    try {
+      const result = await axios.get(`${this.path}/member/detail`, { withCredentials: true });
+      const member: Member = result.data;
+      localStorage.setItem("memberData", JSON.stringify(member));
+      return member;
+    } catch (err) {
+      console.log("Error, getMemberDetail:", err);
+      throw err;
+    }
+  }
+
   public async updateMember(input: MemberUpdateInput): Promise<Member> {
     try {
       const formData = new FormData();

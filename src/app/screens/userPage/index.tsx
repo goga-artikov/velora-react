@@ -4,15 +4,26 @@ import { Link, useHistory } from "react-router-dom";
 import { MapPin } from "lucide-react";
 import { Settings } from "./Settings";
 import { useGlobals } from "../../components/hooks/useGlobals";
+import MemberService from "../../services/MemberService";
 
 export default function UserPage() {
   const history = useHistory();
-  const { authMember } = useGlobals();
+  const { authMember, setAuthMember } = useGlobals();
   const { t } = useTranslation();
 
   useEffect(() => {
     if (!authMember) history.push("/");
   }, [authMember]);
+
+  // sahifa ochilganda ballar va boshqa ma'lumotlarni bazadan yangilaymiz
+  useEffect(() => {
+    if (!authMember) return;
+    const member = new MemberService();
+    member
+      .getMemberDetail()
+      .then((data) => setAuthMember(data))
+      .catch((err) => console.log(err));
+  }, []);
 
   if (!authMember) return null;
 
