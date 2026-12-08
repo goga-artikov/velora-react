@@ -75,6 +75,9 @@ const en = {
   hero: {
     text: "Velora is a house of rare and well-loved perfumes. Each bottle is chosen for the way it lives on skin: from the first bright notes to the last warm trace hours later.",
     cta: "Discover the collection",
+    scroll: "Scroll",
+    quote: "A scent stays longer than a word.",
+    sub: "Dior, Chanel, Creed and Amouage. Original bottles, delivered to your door.",
   },
   featured: {
     eyebrow: "Most loved this season",

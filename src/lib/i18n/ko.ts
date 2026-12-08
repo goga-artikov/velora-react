@@ -77,6 +77,9 @@ const ko: Dictionary = {
   hero: {
     text: "Velora는 희귀하고 사랑받는 향수의 하우스입니다. 모든 향수는 피부 위에서의 변화를 기준으로 골랐습니다. 첫 순간의 밝은 노트부터 몇 시간 뒤 남는 따뜻한 잔향까지.",
     cta: "컬렉션 보기",
+    scroll: "스크롤",
+    quote: "향은 말보다 오래 남습니다.",
+    sub: "Dior, Chanel, Creed, Amouage. 정품 향수를 문 앞까지 배송합니다.",
   },
   featured: {
     eyebrow: "이번 시즌 가장 사랑받는 향",

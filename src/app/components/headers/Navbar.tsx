@@ -43,11 +43,15 @@ export default function Navbar(props: NavbarProps) {
 
   // Hero'dan pastga tushganda menyu qog'oz rangiga o'tadi
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    // Hero (scroll hikoyasi) tugaguncha menyu shaffof qoladi
+    const onScroll = () => {
+      const hero = document.querySelector("[data-hero]");
+      setScrolled(hero ? hero.getBoundingClientRect().bottom <= 64 : window.scrollY > 40);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [transparent]);
 
   // Akkaunt menyusidan tashqariga bosilsa yopiladi
   useEffect(() => {

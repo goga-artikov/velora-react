@@ -77,6 +77,9 @@ const uz: Dictionary = {
   hero: {
     text: "Velora — kamyob va sevimli atirlar uyi. Har bir flakon teridagi hayoti uchun tanlangan: birinchi yorqin notalardan soatlar o'tib qoladigan iliq izgacha.",
     cta: "Kolleksiyani ko'rish",
+    scroll: "Pastga aylantiring",
+    quote: "Hid so'zdan uzoqroq qoladi.",
+    sub: "Dior, Chanel, Creed va Amouage. Original flakonlar, eshigingizgacha yetkaziladi.",
   },
   featured: {
     eyebrow: "Bu mavsumning eng sevimlisi",

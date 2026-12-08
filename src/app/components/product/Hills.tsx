@@ -1,6 +1,7 @@
 /**
  * Hero uchun yashil adirlar manzarasi (SVG).
  * Tumanli osmon, uch qatlam adir, ustida film grain.
+ * hill-far / hill-mid / hill-near klasslari — Hero'dagi GSAP animatsiyasi uchun.
  */
 export default function Hills({ className = "" }: { className?: string }) {
   return (
@@ -49,13 +50,16 @@ export default function Hills({ className = "" }: { className?: string }) {
       <rect width="1440" height="900" fill="url(#sky)" />
 
       {/* uzoq adirlar (tuman ichida) */}
+      <g className="hill-far">
       <path
         filter="url(#haze)"
         fill="url(#hill-far)"
         opacity="0.75"
         d="M0 330 C 220 250, 420 300, 620 270 C 860 232, 1060 300, 1240 262 C 1340 242, 1400 250, 1440 258 L1440 900 L0 900 Z"
       />
+      </g>
       {/* o'rta adirlar */}
+      <g className="hill-mid">
       <path
         fill="url(#hill-mid)"
         d="M0 420 C 180 360, 360 352, 560 392 C 760 432, 900 372, 1080 352 C 1240 334, 1360 372, 1440 396 L1440 900 L0 900 Z"
@@ -66,7 +70,9 @@ export default function Hills({ className = "" }: { className?: string }) {
         strokeWidth="3"
         d="M0 420 C 180 360, 360 352, 560 392 C 760 432, 900 372, 1080 352 C 1240 334, 1360 372, 1440 396"
       />
+      </g>
       {/* yaqin adirlar */}
+      <g className="hill-near">
       <path
         fill="url(#hill-near)"
         d="M0 560 C 240 470, 470 492, 700 540 C 930 588, 1130 500, 1440 520 L1440 900 L0 900 Z"
@@ -78,6 +84,7 @@ export default function Hills({ className = "" }: { className?: string }) {
         opacity="0.7"
         d="M0 560 C 240 470, 470 492, 700 540 C 930 588, 1130 500, 1440 520"
       />
+      </g>
       {/* pastki qorong'ulik (yumshoq o'tish) */}
       <rect y="480" width="1440" height="420" fill="url(#fade)" />
     </svg>
