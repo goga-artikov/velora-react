@@ -66,9 +66,9 @@ export default function HomePage({ onAdd }: HomePageProps) {
       <Featured onAdd={onAdd} />
       <Collections />
       <NewProducts onAdd={onAdd} />
-      <GiftBanner />
       <BestSellers onAdd={onAdd} />
       <TopUsers />
+      <GiftBanner />
       <Newsletter />
     </div>
   );
