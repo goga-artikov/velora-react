@@ -104,7 +104,7 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-      <div className="fade-in absolute inset-0 bg-ink/50" onClick={close} />
+      <div data-clickable className="fade-in absolute inset-0 bg-ink/50" onClick={close} />
 
       <div className="fade-in relative grid w-full max-w-3xl overflow-hidden bg-paper md:grid-cols-2">
         {/* chap: manzara */}

@@ -69,7 +69,7 @@ export default function Basket(props: BasketProps) {
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Your bag">
-      <div className="fade-in absolute inset-0 bg-ink/40" onClick={onClose} />
+      <div data-clickable className="fade-in absolute inset-0 bg-ink/40" onClick={onClose} />
       <aside className="drawer-in absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-paper">
         <div className="flex items-center justify-between border-b border-line px-6 py-5">
           <h2 className="font-serif text-2xl">Your bag</h2>
