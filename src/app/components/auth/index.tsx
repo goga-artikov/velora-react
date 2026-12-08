@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { Camera, X } from "lucide-react";
 import { T } from "../../../lib/types/common";
 import MemberService from "../../services/MemberService";
 import { LoginInput, MemberInput } from "../../../lib/types/member";
@@ -25,6 +25,8 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
   const [memberNick, setMemberNick] = useState<string>("");
   const [memberPhone, setMemberPhone] = useState<string>("");
   const [memberPassword, setMemberPassword] = useState<string>("");
+  const [memberImage, setMemberImage] = useState<File | null>(null); // ixtiyoriy profil rasmi
+  const [imagePreview, setImagePreview] = useState<string>("");
 
   const open = signupOpen || loginOpen;
   const close = () => (signupOpen ? handleSignupClose() : handleLoginClose());
@@ -42,6 +44,19 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
   const handleUsername = (e: T) => setMemberNick(e.target.value);
   const handlePhone = (e: T) => setMemberPhone(e.target.value);
   const handlePassword = (e: T) => setMemberPassword(e.target.value);
+
+  // rasm tanlanganda: turini tekshiramiz va oldindan ko'rsatamiz
+  const handleImage = (e: T) => {
+    const file: File | undefined = e.target.files?.[0];
+    if (!file) return;
+    const validateImageTypes = ["image/jpg", "image/jpeg", "image/png"];
+    if (!validateImageTypes.includes(file.type)) {
+      sweetErrorHandling(new Error(Messages.error5)).then();
+      return;
+    }
+    setMemberImage(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
 
   const handlePasswordKeyDown = (e: T) => {
     if (e.key === "Enter") {
@@ -63,9 +78,11 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
       };
 
       const member = new MemberService();
-      const result = await member.signup(signupInput);
+      const result = await member.signup(signupInput, memberImage);
 
       setAuthMember(result);
+      setMemberImage(null);
+      setImagePreview("");
       handleSignupClose();
     } catch (err) {
       console.log(err);
@@ -129,6 +146,22 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
           </p>
 
           <div className="mt-8 space-y-4">
+            {signupOpen && (
+              <label className="flex w-fit items-center gap-4">
+                <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-card ring-1 ring-line">
+                  {imagePreview ? (
+                    <img src={imagePreview} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    <Camera size={18} strokeWidth={1.4} className="text-stone" />
+                  )}
+                </span>
+                <span className="text-[13px]">
+                  <span className="underline underline-offset-4">{imagePreview ? t("auth.changePhoto") : t("auth.addPhoto")}</span>
+                  <span className="block text-[12px] text-stone">{t("auth.photoHint")}</span>
+                </span>
+                <input type="file" accept="image/jpeg, image/png" onChange={handleImage} hidden />
+              </label>
+            )}
             <div>
               <label htmlFor="auth-nick" className="mb-1.5 block text-[12px] text-stone">{t("auth.username")}</label>
               <input id="auth-nick" className="field" autoComplete="username" value={memberNick} onChange={handleUsername} />

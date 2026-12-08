@@ -37,6 +37,9 @@ const ko: Dictionary = {
     clear: "장바구니 비우기",
   },
   auth: {
+    addPhoto: "사진 추가",
+    changePhoto: "사진 변경",
+    photoHint: "선택 사항. JPG 또는 PNG.",
     close: "닫기",
     signupTitle: "계정 만들기",
     loginTitle: "다시 오신 것을 환영합니다",

@@ -37,6 +37,9 @@ const uz: Dictionary = {
     clear: "Savatni tozalash",
   },
   auth: {
+    addPhoto: "Rasm qo'shish",
+    changePhoto: "Rasmni almashtirish",
+    photoHint: "Ixtiyoriy. JPG yoki PNG.",
     close: "Yopish",
     signupTitle: "Akkaunt yaratish",
     loginTitle: "Xush kelibsiz",

@@ -35,6 +35,9 @@ const en = {
     clear: "Clear bag",
   },
   auth: {
+    addPhoto: "Add a photo",
+    changePhoto: "Change photo",
+    photoHint: "Optional. JPG or PNG.",
     close: "Close",
     signupTitle: "Create an account",
     loginTitle: "Welcome back",

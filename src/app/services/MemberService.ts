@@ -44,10 +44,20 @@ class MemberService {
     }
   }
 
-  public async signup(input: MemberInput): Promise<Member> {
+  public async signup(input: MemberInput, image?: File | null): Promise<Member> {
     try {
       const url = this.path + "/member/signup";
-      const result = await axios.post(url, input, { withCredentials: true });
+      // rasm bo'lsa FormData (multipart), bo'lmasa oddiy JSON
+      let body: MemberInput | FormData = input;
+      if (image) {
+        const formData = new FormData();
+        formData.append("memberNick", input.memberNick);
+        formData.append("memberPhone", input.memberPhone);
+        formData.append("memberPassword", input.memberPassword);
+        formData.append("memberImage", image);
+        body = formData;
+      }
+      const result = await axios.post(url, body, { withCredentials: true });
       console.log("signup:", result);
 
       const member: Member = result.data.member;
