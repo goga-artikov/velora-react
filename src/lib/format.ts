@@ -15,10 +15,6 @@ export const collectionLabel = (collection: ProductCollection): string =>
 export const imageUrl = (path?: string): string =>
   path ? `${serverApi}/${path}` : "/favicon.svg";
 
-/** Seed qilingan original flakon rasmi (kolleksiya bannerlari uchun) */
-export const seedImage = (name: string): string =>
-  `${serverApi}/uploads/products/${name}.png`;
-
 /** Bir atir (brend + nom) — har xil hajmlari alohida mahsulot sifatida saqlanadi */
 export const isSamePerfume = (a: Product, b: Product): boolean =>
   a.productBrand.trim().toLowerCase() === b.productBrand.trim().toLowerCase() &&
