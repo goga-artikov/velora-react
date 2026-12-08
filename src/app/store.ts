@@ -6,6 +6,7 @@ import OrdersPageReducer from "./screens/ordersPage/slice";
 
 export const store = configureStore({
   middleware: (getDefaultMiddleware) =>
+    // @ts-ignore (redux-logger tiplari redux 5 ga tayangan, burak'dagi kabi)
     getDefaultMiddleware().concat(reduxLogger),
   reducer: {
     homePage: HomePageReducer,

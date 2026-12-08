@@ -1,40 +1,49 @@
+import React from "react";
+import { Box, Container, Stack } from "@mui/material";
+import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { createSelector } from "reselect";
 import { retrieveNewProducts } from "./selector";
 import { Product } from "../../../lib/types/product";
 import { CartItem } from "../../../lib/types/search";
-import ProductCard from "../../components/product/ProductCard";
-import SectionHeading from "../../components/product/SectionHeading";
+import ProductCard from "../../components/productCard";
 
-const newProductsRetriever = createSelector(retrieveNewProducts, (newProducts) => ({ newProducts }));
+/** REDUX SELECTOR */
+const newProductsRetriever = createSelector(
+  retrieveNewProducts,
+  (newProducts) => ({ newProducts }),
+);
 
-const NEW_DAYS = 30; // shu kundan yangi parfyumlarga "New" belgisi
+interface NewProductsProps {
+  onAdd: (item: CartItem) => void;
+}
 
-/** FRESH: eng yangi parfyumlar (createdAt bo'yicha) */
-export default function NewProducts({ onAdd }: { onAdd: (item: CartItem) => void }) {
+export default function NewProducts(props: NewProductsProps) {
+  const { onAdd } = props;
   const { newProducts } = useSelector(newProductsRetriever);
-  const isNew = (product: Product) =>
-    Date.now() - new Date(product.createdAt).getTime() < NEW_DAYS * 24 * 60 * 60 * 1000;
 
   return (
-    <section className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:py-28">
-      <SectionHeading
-        title="Fresh arrivals"
-        note="The newest perfumes on our shelves."
-        link={{ to: "/products", label: "View all" }}
-      />
-
-      {newProducts.length === 0 ? (
-        <p className="border-t border-line py-16 text-center text-stone">
-          New perfumes will appear here as soon as they arrive.
-        </p>
-      ) : (
-        <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {newProducts.map((product: Product) => (
-            <ProductCard key={product._id} product={product} onAdd={onAdd} badge={isNew(product) ? "New" : undefined} />
-          ))}
-        </div>
-      )}
-    </section>
+    <div className={"new-products-frame"}>
+      <Container>
+        <Stack className={"section-head"}>
+          <Box>
+            <h2 className={"category-title"}>Fresh arrivals</h2>
+            <p className={"category-sub"}>The latest bottles added to the shop.</p>
+          </Box>
+          <Link to={"/products"} className={"see-all"}>
+            See all perfumes
+          </Link>
+        </Stack>
+        {newProducts.length !== 0 ? (
+          <Box className={"cards-grid"}>
+            {newProducts.map((product: Product) => (
+              <ProductCard key={product._id} product={product} onAdd={onAdd} />
+            ))}
+          </Box>
+        ) : (
+          <Box className={"no-data"}>No perfumes yet. Add them from the admin panel.</Box>
+        )}
+      </Container>
+    </div>
   );
 }

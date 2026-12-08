@@ -1,5 +1,8 @@
-import { useSelector } from "react-redux";
+import React from "react";
+import { Box, Button, Stack } from "@mui/material";
+import TabPanel from "@mui/lab/TabPanel";
 import { createSelector } from "reselect";
+import { useSelector } from "react-redux";
 import { retrievePausedOrders } from "./selector";
 import { Order, OrderUpdateInput } from "../../../lib/types/order";
 import { Messages } from "../../../lib/config";
@@ -8,28 +11,33 @@ import { useGlobals } from "../../components/hooks/useGlobals";
 import OrderService from "../../services/OrderService";
 import { sweetErrorHandling } from "../../../lib/sweetAlert";
 import { T } from "../../../lib/types/common";
-import OrderCard from "./OrderCard";
-import EmptyOrders from "./EmptyOrders";
+import OrderBox from "./OrderBox";
 
-const pausedOrdersRetriever = createSelector(retrievePausedOrders, (pausedOrders) => pausedOrders);
+/** REDUX SELECTOR */
+const pausedOrdersRetriever = createSelector(retrievePausedOrders, (pausedOrders) => ({
+  pausedOrders,
+}));
 
-interface PausedOrderProps {
+interface PausedOrdersProps {
   setValue: (input: string) => void;
 }
 
-export default function PausedOrders(props: PausedOrderProps) {
+export default function PausedOrders(props: PausedOrdersProps) {
   const { setValue } = props;
   const { authMember, setOrderBuilder } = useGlobals();
-  const pausedOrders = useSelector(pausedOrdersRetriever);
+  const { pausedOrders } = useSelector(pausedOrdersRetriever);
 
-  // Bekor qilish: statusni DELETE ga o'tkazadi
+  /** HANDLERS **/
+
   const deleteOrderHandler = async (e: T) => {
     try {
       if (!authMember) throw new Error(Messages.error2);
-      const orderId = e.currentTarget.value;
-      const input: OrderUpdateInput = { orderId: orderId, orderStatus: OrderStatus.DELETE };
+      const input: OrderUpdateInput = {
+        orderId: e.currentTarget.value,
+        orderStatus: OrderStatus.DELETE,
+      };
 
-      const confirmation = window.confirm("Do you want to cancel this order?");
+      const confirmation = window.confirm("Cancel this order?");
       if (confirmation) {
         const order = new OrderService();
         await order.updateOrder(input);
@@ -41,14 +49,15 @@ export default function PausedOrders(props: PausedOrderProps) {
     }
   };
 
-  // To'lov: statusni PROCESS ga o'tkazadi
   const processOrderHandler = async (e: T) => {
     try {
       if (!authMember) throw new Error(Messages.error2);
-      const orderId = e.currentTarget.value;
-      const input: OrderUpdateInput = { orderId: orderId, orderStatus: OrderStatus.PROCESS };
+      const input: OrderUpdateInput = {
+        orderId: e.currentTarget.value,
+        orderStatus: OrderStatus.PROCESS,
+      };
 
-      const confirmation = window.confirm("Do you want to proceed with payment?");
+      const confirmation = window.confirm("Pay for this order? Paid orders can't be cancelled.");
       if (confirmation) {
         const order = new OrderService();
         await order.updateOrder(input);
@@ -61,26 +70,23 @@ export default function PausedOrders(props: PausedOrderProps) {
     }
   };
 
-  if (!pausedOrders.length) return <EmptyOrders text="Orders you place appear here until you pay for them." />;
-
   return (
-    <div className="space-y-6">
-      {pausedOrders.map((order: Order) => (
-        <OrderCard
-          key={order._id}
-          order={order}
-          actions={
-            <>
-              <button type="button" value={order._id} onClick={deleteOrderHandler} className="btn-line px-5 py-2.5">
-                Cancel
-              </button>
-              <button type="button" value={order._id} onClick={processOrderHandler} className="btn-ink px-5 py-2.5">
-                Pay now
-              </button>
-            </>
-          }
-        />
-      ))}
-    </div>
+    <TabPanel value={"1"}>
+      <Stack>
+        {pausedOrders.map((order: Order) => (
+          <OrderBox key={order._id} order={order}>
+            <Button value={order._id} variant={"outlined"} className={"cancel-button"} onClick={deleteOrderHandler}>
+              Cancel
+            </Button>
+            <Button value={order._id} variant={"contained"} className={"pay-button"} onClick={processOrderHandler}>
+              Pay
+            </Button>
+          </OrderBox>
+        ))}
+        {pausedOrders.length === 0 && (
+          <Box className={"no-data"}>No unpaid orders. Add perfumes to your bag and press Order.</Box>
+        )}
+      </Stack>
+    </TabPanel>
   );
 }

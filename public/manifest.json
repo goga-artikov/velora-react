@@ -1,0 +1,13 @@
+{
+  "name": "Velora \u2014 Premium Perfumes",
+  "short_name": "Velora",
+  "icons": [
+    {
+      "src": "icons/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ],
+  "theme_color": "#121212",
+  "background_color": "#ffffff"
+}

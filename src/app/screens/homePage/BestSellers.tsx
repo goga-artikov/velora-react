@@ -1,39 +1,59 @@
+import React from "react";
+import { Box, Container, Stack } from "@mui/material";
+import { useHistory } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { createSelector } from "reselect";
 import { retrieveBestSellers } from "./selector";
 import { Product } from "../../../lib/types/product";
-import { CartItem } from "../../../lib/types/search";
-import ProductCard from "../../components/product/ProductCard";
-import SectionHeading from "../../components/product/SectionHeading";
+import { collectionTone, productImage } from "../../../lib/config";
 
-const bestSellersRetriever = createSelector(retrieveBestSellers, (bestSellers) => ({ bestSellers }));
+/** REDUX SELECTOR */
+const bestSellersRetriever = createSelector(
+  retrieveBestSellers,
+  (bestSellers) => ({ bestSellers }),
+);
 
-/** BEST SELLERS: to'langan buyurtmalarda eng ko'p sotilgan parfyumlar */
-export default function BestSellers({ onAdd }: { onAdd: (item: CartItem) => void }) {
+export default function BestSellers() {
   const { bestSellers } = useSelector(bestSellersRetriever);
+  const history = useHistory();
 
   return (
-    <section className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:py-28">
-      <SectionHeading title="Best sellers" note="The perfumes our customers buy most." />
+    <div className={"best-sellers-frame"}>
+      <Container>
+        <Stack className={"best-sellers"}>
+          <Box className={"best-sellers-intro"}>
+            <h2 className={"category-title"}>Best sellers</h2>
+            <p className={"category-sub"}>
+              Counted from paid and delivered orders, so the list changes as people buy.
+            </p>
+          </Box>
 
-      {bestSellers.length === 0 ? (
-        <p className="border-t border-line py-16 text-center text-stone">
-          Best sellers appear here after the first paid orders.
-        </p>
-      ) : (
-        <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {bestSellers.map((product: Product, index: number) => (
-            <div key={product._id} className="relative flex flex-col bg-card">
-              <ProductCard product={product} onAdd={onAdd} badge={`No. ${index + 1}`} />
-              {product.soldCount !== undefined && (
-                <p className="border-t border-line px-5 py-3 text-[11px] text-stone sm:px-6">
-                  {product.soldCount} sold
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </section>
+          {bestSellers.length !== 0 ? (
+            <Stack className={"best-list"}>
+              {bestSellers.map((product: Product, index: number) => (
+                <Stack
+                  key={product._id}
+                  className={"best-row"}
+                  onClick={() => history.push(`/products/${product._id}`)}
+                >
+                  <span className={"best-rank"}>{index + 1}</span>
+                  <Box className={`best-thumb ${collectionTone[product.productCollection] ?? ""}`}>
+                    <img src={productImage(product.productImages)} alt="" />
+                  </Box>
+                  <Stack className={"best-name"}>
+                    <span>{product.productBrand}</span>
+                    <b>{product.productName}</b>
+                  </Stack>
+                  <span className={"best-sold"}>{product.soldCount ?? 0} sold</span>
+                  <span className={"best-price"}>${product.productPrice}</span>
+                </Stack>
+              ))}
+            </Stack>
+          ) : (
+            <Box className={"no-data"}>No paid orders yet. The first ones will appear here.</Box>
+          )}
+        </Stack>
+      </Container>
+    </div>
   );
 }

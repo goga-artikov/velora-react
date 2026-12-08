@@ -1,17 +1,20 @@
 # Velora — frontend
 
-Premium parfyum do'koni: React + TypeScript + Redux Toolkit + Tailwind CSS (Vite).
+Premium parfyum do'koni: React (CRA) + TypeScript + Redux Toolkit + MUI v5 + Joy UI + Swiper.
 Backend: [velora-backend](https://github.com/goga-artikov/velora-backend).
 
-Mantiq burak-react bilan bir xil (service → useEffect → dispatch → slice → selector → komponent),
-dizayn ÉTHER uslubida: oq-kulrang qog'oz, nozik serif sarlavhalar, yashil adirlar.
+Tuzilma va mantiq burak-react bilan bir xil (service → useEffect → dispatch → slice → selector → komponent).
+Dizayn Dribbble'dagi "Skiincare" andozasi asosida: oq ramka, chapda vertikal menyu va katta sarlavha,
+o'ngda rangli sahna, slayder va shisha kartochka.
+
+Avvalgi Tailwind (Vite) versiyasi `tailwind-version` branch'ida saqlangan.
 
 ## Ishga tushirish
 
 ```bash
-npm install
-cp .env.example .env      # VITE_API_URL=http://localhost:3003
-npm run dev               # http://localhost:3000
+npm install               # .npmrc: legacy-peer-deps=true
+cp .env.example .env      # REACT_APP_API_URL=http://localhost:3003
+npm start                 # http://localhost:3000
 ```
 
 Backend ham ishlab turishi kerak (`npm run start:dev`), bazada parfyumlar bo'lishi uchun backend'da bir marta `npm run seed`.
@@ -20,23 +23,25 @@ Backend ham ishlab turishi kerak (`npm run start:dev`), bazada parfyumlar bo'lis
 
 ```
 src/
-  main.tsx                 Provider, ContextProvider, Router
+  index.tsx                Provider, ContextProvider, ThemeProvider, Router
   app/
-    App.tsx                routelar, navbar, footer, auth modal
+    App.tsx                routelar, HomeNavbar / OtherNavbar, footer, auth modal
     store.ts               homePage, productsPage, ordersPage reducerlari
+    MaterialTheme/         MUI tema (ranglar, Manrope)
     context/               authMember, orderBuilder (useGlobals)
     services/              MemberService, ProductService, OrderService (axios)
     components/
-      headers/             Navbar, Basket (savat paneli)
-      auth/                Login / Signup oynasi
-      product/             ProductCard, Hills (hero manzarasi)
+      headers/             HomeNavbar (hero), OtherNavbar, Basket
+      auth/                Login / Signup modal
+      productCard/         parfyum kartochkasi
       hooks/               useBasket, useGlobals
-      footer/
+      footer/, divider/
     screens/
-      homePage/            Hero, Featured, Collections, NewProducts, GiftBanner, PopularProducts, Newsletter
+      homePage/            Statistics, PopularProducts, BestSellers, NewProducts, ActiveUsers, Advertisement, Events
       productsPage/        Products (filtr, qidiruv, sahifalash), ChosenProduct
-      ordersPage/          To pay / On the way / Delivered
-      userPage/            profil va sozlamalar
-  lib/                     config, enums, types, sweetAlert, format
-  css/index.css            Tailwind + dizayn tokenlari
+      ordersPage/          Unpaid / On the way / Delivered
+      userPage/            profil va Settings
+      helpPage/            savollar, qoidalar, aloqa
+  lib/                     config, enums, types, data, sweetAlert
+  css/                     har bir sahifa uchun alohida CSS
 ```

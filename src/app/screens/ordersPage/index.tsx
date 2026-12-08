@@ -1,35 +1,32 @@
-import { useEffect, useState } from "react";
-import { Link, useHistory } from "react-router-dom";
-import { MapPin } from "lucide-react";
-import { useDispatch, useSelector } from "react-redux";
+import React, { SyntheticEvent, useEffect, useState } from "react";
+import { Box, Container, Stack } from "@mui/material";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import TabContext from "@mui/lab/TabContext";
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
+import { useHistory } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { Dispatch } from "@reduxjs/toolkit";
-import { createSelector } from "reselect";
 import PausedOrders from "./PausedOrders";
 import ProcessOrders from "./ProcessOrders";
 import FinishedOrders from "./FinishedOrders";
-import { setPausedOrders, setProcessOrders, setFinishedOrders } from "./slice";
-import { retrieveFinishedOrders, retrievePausedOrders, retrieveProcessOrders } from "./selector";
+import { setFinishedOrders, setPausedOrders, setProcessOrders } from "./slice";
 import { Order, OrderInquiry } from "../../../lib/types/order";
 import { OrderStatus } from "../../../lib/enums/order.enum";
 import OrderService from "../../services/OrderService";
 import { useGlobals } from "../../components/hooks/useGlobals";
-import { serverApi } from "../../../lib/config";
+import { memberImage } from "../../../lib/config";
+import "../../../css/order.css";
 
-/** REDUX SLICE & SELECTOR */
+/** REDUX SLICE */
 const actionDispatch = (dispatch: Dispatch) => ({
   setPausedOrders: (data: Order[]) => dispatch(setPausedOrders(data)),
   setProcessOrders: (data: Order[]) => dispatch(setProcessOrders(data)),
   setFinishedOrders: (data: Order[]) => dispatch(setFinishedOrders(data)),
 });
 
-const countsRetriever = createSelector(
-  [retrievePausedOrders, retrieveProcessOrders, retrieveFinishedOrders],
-  (paused, process, finished) => ({ paused: paused.length, process: process.length, finished: finished.length }),
-);
-
 export default function OrdersPage() {
   const { setPausedOrders, setProcessOrders, setFinishedOrders } = actionDispatch(useDispatch());
-  const counts = useSelector(countsRetriever);
   const { orderBuilder, authMember } = useGlobals();
   const history = useHistory();
   const [value, setValue] = useState("1");
@@ -41,7 +38,6 @@ export default function OrdersPage() {
 
   useEffect(() => {
     if (!authMember) return;
-    // signal o'zgarganda uch holat ro'yxatini API'dan yangilaydi
     const order = new OrderService();
 
     order
@@ -58,76 +54,62 @@ export default function OrdersPage() {
       .getMyOrders({ ...orderInquiry, orderStatus: OrderStatus.FINISH })
       .then((data) => setFinishedOrders(data))
       .catch((err) => console.log(err));
-  }, [orderInquiry, orderBuilder]);
+  }, [orderInquiry, orderBuilder, authMember]);
 
+  // login qilmagan bo'lsa bosh sahifaga
   useEffect(() => {
     if (!authMember) history.push("/");
   }, [authMember]);
 
+  /** HANDLERS **/
+  const handleChange = (e: SyntheticEvent, newValue: string) => {
+    setValue(newValue);
+  };
+
   if (!authMember) return null;
 
-  const tabs = [
-    { value: "1", label: "To pay", count: counts.paused },
-    { value: "2", label: "On the way", count: counts.process },
-    { value: "3", label: "Delivered", count: counts.finished },
-  ];
-
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-12 px-5 pb-24 pt-28 sm:px-8 lg:grid-cols-[1fr_320px]">
-      <section>
-        <h1 className="display text-7xl sm:text-8xl">Orders</h1>
+    <div className={"order-page"}>
+      <Container className={"order-container"}>
+        <Stack className={"order-left"}>
+          <h1 className={"page-title"}>Orders</h1>
+          <TabContext value={value}>
+            <Box className={"order-nav-frame"}>
+              <Tabs value={value} onChange={handleChange} aria-label="Order status" className={"table_list"}>
+                <Tab label="Unpaid" value={"1"} />
+                <Tab label="On the way" value={"2"} />
+                <Tab label="Delivered" value={"3"} />
+              </Tabs>
+            </Box>
+            <Stack className={"order-main-content"}>
+              <PausedOrders setValue={setValue} />
+              <ProcessOrders setValue={setValue} />
+              <FinishedOrders />
+            </Stack>
+          </TabContext>
+        </Stack>
 
-        <div className="mt-10 flex gap-8 border-b border-line text-[13px]" role="tablist" aria-label="Order status">
-          {tabs.map((tab) => (
-            <button
-              key={tab.value}
-              type="button"
-              role="tab"
-              aria-selected={value === tab.value}
-              onClick={() => setValue(tab.value)}
-              className={`-mb-px border-b pb-3 transition-colors ${
-                value === tab.value ? "border-ink text-ink" : "border-transparent text-stone hover:text-ink"
-              }`}
-            >
-              {tab.label} <span className="text-stone">({tab.count})</span>
-            </button>
-          ))}
-        </div>
+        <Stack className={"order-right"}>
+          <Box className={"order-info-box"}>
+            <Box className={"member-box"}>
+              <img src={memberImage(authMember.memberImage)} className={"order-user-avatar"} alt="" />
+              <span className={"order-user-name"}>{authMember.memberNick}</span>
+              <span className={"order-user-prof"}>{authMember.memberPoints} points</span>
+            </Box>
+            <Box className={"liner"} />
+            <Stack className={"order-user-address"}>
+              <LocationOnOutlinedIcon fontSize={"small"} />
+              <span>{authMember.memberAddress || "No address yet. Add one on My page."}</span>
+            </Stack>
+          </Box>
 
-        <div className="mt-8" role="tabpanel">
-          {value === "1" && <PausedOrders setValue={setValue} />}
-          {value === "2" && <ProcessOrders setValue={setValue} />}
-          {value === "3" && <FinishedOrders />}
-        </div>
-      </section>
-
-      {/* o'ng: foydalanuvchi */}
-      <aside className="h-fit border border-line bg-card p-6 lg:sticky lg:top-24">
-        <div className="flex items-center gap-4">
-          <div className="h-14 w-14 overflow-hidden rounded-full bg-paper ring-1 ring-line">
-            {authMember.memberImage ? (
-              <img src={`${serverApi}/${authMember.memberImage}`} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <span className="grid h-full w-full place-items-center font-serif text-2xl">
-                {authMember.memberNick.charAt(0).toUpperCase()}
-              </span>
-            )}
-          </div>
-          <div>
-            <p className="font-serif text-2xl leading-tight">{authMember.memberNick}</p>
-            <p className="text-[12px] text-stone">{authMember.memberPhone}</p>
-          </div>
-        </div>
-        <div className="mt-6 flex gap-3 border-t border-line pt-5 text-[13px]">
-          <MapPin size={16} strokeWidth={1.4} className="mt-0.5 shrink-0 text-stone" />
-          <p className={authMember.memberAddress ? "" : "text-stone"}>
-            {authMember.memberAddress || "No delivery address yet."}
-          </p>
-        </div>
-        <Link to="/member-page" className="link-quiet mt-6 inline-block">
-          {authMember.memberAddress ? "Edit details" : "Add address"}
-        </Link>
-      </aside>
+          <Box className={"order-info-box note-box"}>
+            <b>How orders work</b>
+            <p>Pay for an order to send it on its way. Each paid order adds 1 point to your account.</p>
+            <p>Delivery is free over $100, otherwise $5.</p>
+          </Box>
+        </Stack>
+      </Container>
     </div>
   );
 }
