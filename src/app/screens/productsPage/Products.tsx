@@ -11,7 +11,7 @@ import ProductService from "../../services/ProductService";
 import { ProductCollection } from "../../../lib/enums/product.enum";
 import { CartItem } from "../../../lib/types/search";
 import ProductCard from "../../components/product/ProductCard";
-import { collectionLabel } from "../../../lib/format";
+import { collectionLabel, groupPerfumes } from "../../../lib/format";
 
 /** DISPATCHER: parfyumlar ro'yxatini Redux Store-ga yuborish */
 const actionDispatch = (dispatch: Dispatch) => ({
@@ -203,8 +203,8 @@ export default function Products(props: ProductsProps) {
         </div>
       ) : (
         <div className="mt-10 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((product: Product) => (
-            <ProductCard key={product._id} product={product} onAdd={onAdd} />
+          {groupPerfumes(products).map(({ product, volumes }) => (
+            <ProductCard key={product._id} product={product} volumes={volumes} onAdd={onAdd} />
           ))}
         </div>
       )}

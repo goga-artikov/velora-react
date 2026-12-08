@@ -7,6 +7,7 @@ interface ProductCardProps {
   product: Product;
   onAdd: (item: CartItem) => void;
   badge?: string; // masalan "New" yoki "No. 1"
+  volumes?: number[]; // shu atirning mavjud hajmlari (bir nechta bo'lsa)
 }
 
 /**
@@ -14,7 +15,8 @@ interface ProductCardProps {
  * chap tepada brend® + nom, o'ng tepada hajm / kolleksiya,
  * o'rtada flakon, pastda narx va "Add to bag".
  */
-export default function ProductCard({ product, onAdd, badge }: ProductCardProps) {
+export default function ProductCard({ product, onAdd, badge, volumes }: ProductCardProps) {
+  const hasSizes = !!volumes && volumes.length > 1;
   const history = useHistory();
   const soldOut = product.productLeftCount <= 0;
 
@@ -28,7 +30,7 @@ export default function ProductCard({ product, onAdd, badge }: ProductCardProps)
           <h3 className="mt-0.5 text-[13px] uppercase tracking-[0.06em] text-stone">{product.productName}</h3>
         </div>
         <p className="shrink-0 text-right text-stone">
-          {product.productVolume} ml /
+          {product.productVolume} ml{hasSizes && " +"} /
           <br />
           {collectionLabel(product.productCollection)}
         </p>
@@ -55,12 +57,15 @@ export default function ProductCard({ product, onAdd, badge }: ProductCardProps)
       </button>
 
       <footer className="flex items-end justify-between gap-3">
-        <p className="font-serif text-2xl leading-none">{formatPrice(product.productPrice)}</p>
+        <p className="font-serif text-2xl leading-none">
+          {formatPrice(product.productPrice)}
+        </p>
         <button
           type="button"
-          disabled={soldOut}
+          disabled={soldOut && !hasSizes}
           onClick={(e) => {
             e.stopPropagation();
+            if (hasSizes) return chooseProductHandler(); // avval hajmni tanlasin
             onAdd({
               _id: product._id,
               quantity: 1,
@@ -73,7 +78,7 @@ export default function ProductCard({ product, onAdd, badge }: ProductCardProps)
           }}
           className="text-[11px] uppercase tracking-[0.14em] underline decoration-1 underline-offset-4 disabled:text-stone disabled:no-underline"
         >
-          {soldOut ? "Sold out" : "Add to bag"}
+          {hasSizes ? "Choose size" : soldOut ? "Sold out" : "Add to bag"}
         </button>
       </footer>
     </article>

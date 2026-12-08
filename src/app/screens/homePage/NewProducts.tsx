@@ -5,6 +5,7 @@ import { Product } from "../../../lib/types/product";
 import { CartItem } from "../../../lib/types/search";
 import ProductCard from "../../components/product/ProductCard";
 import SectionHeading from "../../components/product/SectionHeading";
+import { groupPerfumes } from "../../../lib/format";
 
 const newProductsRetriever = createSelector(retrieveNewProducts, (newProducts) => ({ newProducts }));
 
@@ -30,8 +31,14 @@ export default function NewProducts({ onAdd }: { onAdd: (item: CartItem) => void
         </p>
       ) : (
         <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {newProducts.map((product: Product) => (
-            <ProductCard key={product._id} product={product} onAdd={onAdd} badge={isNew(product) ? "New" : undefined} />
+          {groupPerfumes(newProducts).map(({ product, volumes }) => (
+            <ProductCard
+              key={product._id}
+              product={product}
+              volumes={volumes}
+              onAdd={onAdd}
+              badge={isNew(product) ? "New" : undefined}
+            />
           ))}
         </div>
       )}

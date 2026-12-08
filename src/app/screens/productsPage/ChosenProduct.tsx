@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useHistory, useParams } from "react-router-dom";
 import { ArrowLeft, Eye } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { Dispatch } from "@reduxjs/toolkit";
@@ -11,7 +11,7 @@ import { Member } from "../../../lib/types/member";
 import ProductService from "../../services/ProductService";
 import MemberService from "../../services/MemberService";
 import { CartItem } from "../../../lib/types/search";
-import { collectionLabel, formatPrice, imageUrl } from "../../../lib/format";
+import { collectionLabel, formatPrice, imageUrl, isSamePerfume } from "../../../lib/format";
 import { ProductCollection } from "../../../lib/enums/product.enum";
 
 /** DISPATCHER: chosenProduct va admin ni Redux Store-ga yuborish */
@@ -45,13 +45,22 @@ export default function ChosenProduct(props: ChosenProductProps) {
   const { chosenProduct } = useSelector(chosenProductRetriever);
   const { admin } = useSelector(adminRetriever);
   const [activeImage, setActiveImage] = useState<number>(0);
+  const [sizes, setSizes] = useState<Product[]>([]); // shu atirning boshqa hajmlari
+  const history = useHistory();
 
   // Parfyum va do'kon ma'lumotlarini backenddan olish va Redux-ga dispatch qilish
   useEffect(() => {
     const product = new ProductService();
     product
       .getProduct(productId)
-      .then((data) => setChosenProduct(data))
+      .then((data) => {
+        setChosenProduct(data);
+        // bir xil brend + nomdagi mahsulotlar = shu atirning boshqa hajmlari
+        return product.getProducts({ order: "productPrice", page: 1, limit: 12, search: data.productName });
+      })
+      .then((list) => {
+        setSizes(list);
+      })
       .catch((err) => console.log(err));
 
     const member = new MemberService();
@@ -68,6 +77,11 @@ export default function ChosenProduct(props: ChosenProductProps) {
     return <div className="min-h-[80vh]" aria-busy="true" />;
 
   const soldOut = chosenProduct.productLeftCount <= 0;
+  // tanlangan atirning hajmlari (30 / 50 / 100 ml), kichigidan kattasiga
+  const sizeOptions = sizes
+    .filter((item) => isSamePerfume(item, chosenProduct))
+    .sort((a, b) => a.productVolume - b.productVolume);
+  if (!sizeOptions.some((item) => item._id === chosenProduct._id)) sizeOptions.push(chosenProduct);
   const addToBag = () =>
     onAdd({
       _id: chosenProduct._id,
@@ -127,7 +141,34 @@ export default function ChosenProduct(props: ChosenProductProps) {
           <p className="mt-8 max-w-lg text-[15px] leading-relaxed text-stone">{chosenProduct.productDesc}</p>
         )}
 
-        <dl className="mt-12 max-w-lg">
+        {/* hajm tanlash: har bir hajm — alohida mahsulot, bosilganda o'sha sahifaga o'tadi */}
+        <fieldset className="mt-12 max-w-lg">
+          <legend className="text-[12px] text-stone">Size</legend>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {sizeOptions.map((item) => {
+              const active = item._id === chosenProduct._id;
+              const empty = item.productLeftCount <= 0;
+              return (
+                <button
+                  key={item._id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => !active && history.replace(`/products/${item._id}`)}
+                  className={`min-w-[96px] border px-4 py-3 text-left transition-colors ${
+                    active ? "border-ink bg-ink text-paper" : "border-line hover:border-ink"
+                  }`}
+                >
+                  <span className={`block text-[14px] ${empty ? "line-through opacity-60" : ""}`}>{item.productVolume} ml</span>
+                  <span className={`block text-[12px] ${active ? "text-paper/70" : "text-stone"}`}>
+                    {empty ? "Sold out" : formatPrice(item.productPrice)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <dl className="mt-10 max-w-lg">
           <div className="spec-row">
             <dt>House</dt>
             <dd>{chosenProduct.productBrand}</dd>
@@ -135,10 +176,6 @@ export default function ChosenProduct(props: ChosenProductProps) {
           <div className="spec-row">
             <dt>Collection</dt>
             <dd>{collectionLabel(chosenProduct.productCollection)}</dd>
-          </div>
-          <div className="spec-row">
-            <dt>Size</dt>
-            <dd>{chosenProduct.productVolume} ml</dd>
           </div>
           <div className="spec-row">
             <dt>Availability</dt>

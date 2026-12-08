@@ -14,7 +14,11 @@ class ProductService {
       let url = `${this.path}/product/all?order=${input.order}&page=${input.page}&limit=${input.limit}`;
       if (input.productCollection)
         url += `&productCollection=${input.productCollection}`;
-      if (input.search) url += `&search=${input.search}`;
+      if (input.search) {
+        // regex belgilarini oddiy harfga aylantiramiz va URL uchun kodlaymiz ("&" nomni buzmasin)
+        const safe = input.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        url += `&search=${encodeURIComponent(safe)}`;
+      }
 
       const result = await axios.get(url);
       console.log("getProducts:", result);
