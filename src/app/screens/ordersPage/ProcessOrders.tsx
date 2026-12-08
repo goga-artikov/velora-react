@@ -7,7 +7,7 @@ import { Messages } from "../../../lib/config";
 import { OrderStatus } from "../../../lib/enums/order.enum";
 import { useGlobals } from "../../components/hooks/useGlobals";
 import OrderService from "../../services/OrderService";
-import { sweetErrorHandling } from "../../../lib/sweetAlert";
+import { sweetConfirm, sweetErrorHandling } from "../../../lib/sweetAlert";
 import { T } from "../../../lib/types/common";
 import OrderCard from "./OrderCard";
 import EmptyOrders from "./EmptyOrders";
@@ -31,7 +31,12 @@ export default function ProcessOrders(props: ProcessOrdersProps) {
       const orderId = e.currentTarget.value;
       const input: OrderUpdateInput = { orderId, orderStatus: OrderStatus.FINISH };
 
-      const confirmation = window.confirm(t("orders.confirmReceived"));
+      const confirmation = await sweetConfirm({
+        title: t("orders.confirmReceived"),
+        text: t("orders.confirmReceivedText"),
+        confirmText: t("orders.receivedYes"),
+        cancelText: t("orders.notYet"),
+      });
       if (confirmation) {
         const order = new OrderService();
         await order.updateOrder(input);

@@ -1,3 +1,4 @@
+import { formatPrice } from "../../../lib/format";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { createSelector } from "reselect";
@@ -7,7 +8,7 @@ import { Messages } from "../../../lib/config";
 import { OrderStatus } from "../../../lib/enums/order.enum";
 import { useGlobals } from "../../components/hooks/useGlobals";
 import OrderService from "../../services/OrderService";
-import { sweetErrorHandling } from "../../../lib/sweetAlert";
+import { sweetConfirm, sweetErrorHandling } from "../../../lib/sweetAlert";
 import { T } from "../../../lib/types/common";
 import OrderCard from "./OrderCard";
 import EmptyOrders from "./EmptyOrders";
@@ -31,7 +32,13 @@ export default function PausedOrders(props: PausedOrderProps) {
       const orderId = e.currentTarget.value;
       const input: OrderUpdateInput = { orderId: orderId, orderStatus: OrderStatus.DELETE };
 
-      const confirmation = window.confirm(t("orders.confirmCancel"));
+      const confirmation = await sweetConfirm({
+        title: t("orders.confirmCancel"),
+        text: t("orders.confirmCancelText"),
+        confirmText: t("orders.cancelYes"),
+        cancelText: t("orders.keep"),
+        danger: true,
+      });
       if (confirmation) {
         const order = new OrderService();
         await order.updateOrder(input);
@@ -50,7 +57,13 @@ export default function PausedOrders(props: PausedOrderProps) {
       const orderId = e.currentTarget.value;
       const input: OrderUpdateInput = { orderId: orderId, orderStatus: OrderStatus.PROCESS };
 
-      const confirmation = window.confirm(t("orders.confirmPay"));
+      const total = pausedOrders.find((order: Order) => order._id === orderId)?.orderTotal ?? 0;
+      const confirmation = await sweetConfirm({
+        title: t("orders.confirmPay"),
+        text: t("orders.confirmPayText"),
+        confirmText: t("orders.payAmount", { amount: formatPrice(total) }),
+        cancelText: t("orders.notNow"),
+      });
       if (confirmation) {
         const order = new OrderService();
         await order.updateOrder(input);
