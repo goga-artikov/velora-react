@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { createSelector } from "reselect";
 import { retrieveFinishedOrders } from "./selector";
@@ -9,13 +10,14 @@ const finishedOrdersRetriever = createSelector(retrieveFinishedOrders, (finished
 
 export default function FinishedOrders() {
   const finishedOrders = useSelector(finishedOrdersRetriever);
+  const { t } = useTranslation();
 
-  if (!finishedOrders.length) return <EmptyOrders text="Delivered orders are kept here." />;
+  if (!finishedOrders.length) return <EmptyOrders text={t("orders.emptyFinished")} />;
 
   return (
     <div className="space-y-6">
       {finishedOrders.map((order: Order) => (
-        <OrderCard key={order._id} order={order} actions={<span className="text-[12px] text-stone">Delivered</span>} />
+        <OrderCard key={order._id} order={order} actions={<span className="text-[12px] text-stone">{t("orders.delivered")}</span>} />
       ))}
     </div>
   );

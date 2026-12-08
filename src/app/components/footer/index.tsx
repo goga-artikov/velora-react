@@ -1,32 +1,34 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-const columns = [
-  {
-    title: "Shop",
-    links: [
-      { label: "All perfumes", to: "/products" },
-      { label: "Men's", to: "/products?collection=MEN" },
-      { label: "Women's", to: "/products?collection=WOMEN" },
-      { label: "Niche", to: "/products?collection=NICHE" },
-    ],
-  },
-  {
-    title: "Account",
-    links: [
-      { label: "My orders", to: "/orders" },
-      { label: "My page", to: "/member-page" },
-    ],
-  },
-  {
-    title: "Client care",
-    links: [
-      { label: "Free delivery over $100", to: "/products" },
-      { label: "$5 delivery under $100", to: "/products" },
-    ],
-  },
-];
-
 export default function Footer() {
+  const { t } = useTranslation();
+  const columns = [
+    {
+      title: t("footer.shop"),
+      links: [
+        { label: t("footer.allPerfumes"), to: "/products" },
+        { label: t("collection.MEN"), to: "/products?collection=MEN" },
+        { label: t("collection.WOMEN"), to: "/products?collection=WOMEN" },
+        { label: t("collection.NICHE"), to: "/products?collection=NICHE" },
+      ],
+    },
+    {
+      title: t("footer.account"),
+      links: [
+        { label: t("footer.myOrders"), to: "/orders" },
+        { label: t("nav.myPage"), to: "/member-page" },
+      ],
+    },
+    {
+      title: t("footer.care"),
+      links: [
+        { label: t("footer.freeOver"), to: "/products" },
+        { label: t("footer.under"), to: "/products" },
+      ],
+    },
+  ];
+
   return (
     <footer className="bg-ink text-paper">
       <div className="mx-auto max-w-[1440px] px-5 pb-10 pt-16 sm:px-8">
@@ -34,7 +36,7 @@ export default function Footer() {
           <div>
             <p className="font-serif text-4xl tracking-[0.28em]">VELORA</p>
             <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-paper/55">
-              Premium perfumes from the world's great houses, chosen one by one and delivered to your door.
+              {t("footer.about")}
             </p>
           </div>
           {columns.map((col) => (

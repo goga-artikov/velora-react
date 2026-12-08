@@ -6,8 +6,8 @@
    yashil adirlar, jigarrang va havorang aksentlar.
    ============================================================ */
 @theme {
-  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Cormorant Garamond", "Noto Serif KR", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 
   --color-paper: #f1f1ee;     /* sahifa foni */
   --color-card: #fbfbf9;      /* mahsulot kartalari */

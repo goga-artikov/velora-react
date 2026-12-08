@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { dateLocale } from "../../../lib/i18n";
 import { ReactNode } from "react";
 import { Order, OrderItem } from "../../../lib/types/order";
 import { Product } from "../../../lib/types/product";
@@ -10,6 +12,7 @@ interface OrderCardProps {
 
 /** Bitta buyurtma: parfyumlar ro'yxati, hisob va tugmalar */
 export default function OrderCard({ order, actions }: OrderCardProps) {
+  const { t } = useTranslation();
   const productPrice = order.orderItems.reduce(
     (sum: number, item: OrderItem) => sum + item.itemPrice * item.itemQuantity,
     0,
@@ -18,8 +21,8 @@ export default function OrderCard({ order, actions }: OrderCardProps) {
   return (
     <article className="border border-line bg-card">
       <header className="flex items-center justify-between border-b border-line px-5 py-3 text-[12px] text-stone">
-        <p>Order {order._id.slice(-6).toUpperCase()}</p>
-        <p>{new Date(order.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
+        <p>{t("orders.order", { id: order._id.slice(-6).toUpperCase() })}</p>
+        <p>{new Date(order.createdAt).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" })}</p>
       </header>
 
       <ul className="divide-y divide-line px-5">
@@ -47,7 +50,7 @@ export default function OrderCard({ order, actions }: OrderCardProps) {
 
       <footer className="flex flex-col gap-4 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[13px] text-stone">
-          {formatPrice(productPrice)} + {order.orderDelivery === 0 ? "free delivery" : `${formatPrice(order.orderDelivery)} delivery`} ={" "}
+          {formatPrice(productPrice)} + {order.orderDelivery === 0 ? t("orders.freeDelivery") : t("orders.delivery", { amount: formatPrice(order.orderDelivery) })} ={" "}
           <span className="font-serif text-xl text-ink">{formatPrice(order.orderTotal)}</span>
         </p>
         {actions && <div className="flex gap-3">{actions}</div>}

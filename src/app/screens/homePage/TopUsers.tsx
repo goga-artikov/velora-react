@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { createSelector } from "reselect";
 import { retrieveTopUsers } from "./selector";
@@ -25,17 +26,18 @@ function Avatar({ member, className }: { member: Member; className: string }) {
 /** TOP USERS: eng ko'p ball to'plagan faol mijozlar */
 export default function TopUsers() {
   const { topUsers } = useSelector(topUsersRetriever);
+  const { t } = useTranslation();
   const [leader, ...others] = topUsers;
   const maxPoints = leader?.memberPoints || 1; // chiziq uzunligi liderga nisbatan
 
   return (
     <section className="border-t border-line bg-card">
       <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:py-28">
-        <SectionHeading title="Top users" note="Every paid order adds a point. These are the customers with the most." />
+        <SectionHeading title={t("top.title")} note={t("top.note")} />
 
         {!leader ? (
           <p className="border-t border-line py-16 text-center text-stone">
-            Customers earn points with every order. The leaders will appear here.
+            {t("top.empty")}
           </p>
         ) : (
           <div className="grid gap-10 border-t border-line pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
@@ -43,14 +45,14 @@ export default function TopUsers() {
             <article className="grid grid-cols-[auto_1fr] gap-6 sm:gap-8">
               <Avatar member={leader} className="aspect-[4/5] w-36 text-7xl sm:w-48 sm:text-8xl" />
               <div className="flex flex-col">
-                <p className="text-[12px] text-stone">First place</p>
+                <p className="text-[12px] text-stone">{t("top.first")}</p>
                 <p className="mt-2 font-serif text-5xl leading-none sm:text-6xl">{leader.memberNick}</p>
                 {leader.memberDesc && (
                   <p className="mt-4 font-serif text-xl italic leading-snug text-ink/80">“{leader.memberDesc}”</p>
                 )}
                 <p className="mt-auto pt-6 text-[13px]">
                   <span className="font-serif text-3xl">{leader.memberPoints}</span>
-                  <span className="ml-2 text-stone">points</span>
+                  <span className="ml-2 text-stone">{t("top.points")}</span>
                 </p>
               </div>
             </article>
@@ -70,7 +72,7 @@ export default function TopUsers() {
                     </div>
                     <div className="w-24 text-right sm:w-32">
                       <p className="text-[13px]">
-                        {member.memberPoints} <span className="text-stone">pts</span>
+                        {member.memberPoints} <span className="text-stone">{t("top.pts")}</span>
                       </p>
                       <div className="mt-2 h-px bg-line">
                         <div className="ml-auto h-px bg-ink" style={{ width: `${(member.memberPoints / maxPoints) * 100}%` }} />

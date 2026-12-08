@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { createSelector } from "reselect";
 import { retrievePausedOrders } from "./selector";
@@ -21,6 +22,7 @@ export default function PausedOrders(props: PausedOrderProps) {
   const { setValue } = props;
   const { authMember, setOrderBuilder } = useGlobals();
   const pausedOrders = useSelector(pausedOrdersRetriever);
+  const { t } = useTranslation();
 
   // Bekor qilish: statusni DELETE ga o'tkazadi
   const deleteOrderHandler = async (e: T) => {
@@ -29,7 +31,7 @@ export default function PausedOrders(props: PausedOrderProps) {
       const orderId = e.currentTarget.value;
       const input: OrderUpdateInput = { orderId: orderId, orderStatus: OrderStatus.DELETE };
 
-      const confirmation = window.confirm("Do you want to cancel this order?");
+      const confirmation = window.confirm(t("orders.confirmCancel"));
       if (confirmation) {
         const order = new OrderService();
         await order.updateOrder(input);
@@ -48,7 +50,7 @@ export default function PausedOrders(props: PausedOrderProps) {
       const orderId = e.currentTarget.value;
       const input: OrderUpdateInput = { orderId: orderId, orderStatus: OrderStatus.PROCESS };
 
-      const confirmation = window.confirm("Do you want to proceed with payment?");
+      const confirmation = window.confirm(t("orders.confirmPay"));
       if (confirmation) {
         const order = new OrderService();
         await order.updateOrder(input);
@@ -61,7 +63,7 @@ export default function PausedOrders(props: PausedOrderProps) {
     }
   };
 
-  if (!pausedOrders.length) return <EmptyOrders text="Orders you place appear here until you pay for them." />;
+  if (!pausedOrders.length) return <EmptyOrders text={t("orders.emptyPaused")} />;
 
   return (
     <div className="space-y-6">
@@ -72,10 +74,10 @@ export default function PausedOrders(props: PausedOrderProps) {
           actions={
             <>
               <button type="button" value={order._id} onClick={deleteOrderHandler} className="btn-line px-5 py-2.5">
-                Cancel
+                {t("orders.cancel")}
               </button>
               <button type="button" value={order._id} onClick={processOrderHandler} className="btn-ink px-5 py-2.5">
-                Pay now
+                {t("orders.payNow")}
               </button>
             </>
           }

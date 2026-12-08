@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { createSelector } from "reselect";
 import { retrieveProcessOrders } from "./selector";
@@ -21,6 +22,7 @@ export default function ProcessOrders(props: ProcessOrdersProps) {
   const { setValue } = props;
   const { authMember, setOrderBuilder } = useGlobals();
   const processOrders = useSelector(processOrdersRetriever);
+  const { t } = useTranslation();
 
   // Buyurtmani FINISH holatiga o'tkazib, ro'yxatlarni yangilaydi
   const finishOrderHandler = async (e: T) => {
@@ -29,7 +31,7 @@ export default function ProcessOrders(props: ProcessOrdersProps) {
       const orderId = e.currentTarget.value;
       const input: OrderUpdateInput = { orderId, orderStatus: OrderStatus.FINISH };
 
-      const confirmation = window.confirm("Have you received your order?");
+      const confirmation = window.confirm(t("orders.confirmReceived"));
       if (confirmation) {
         const order = new OrderService();
         await order.updateOrder(input);
@@ -42,7 +44,7 @@ export default function ProcessOrders(props: ProcessOrdersProps) {
     }
   };
 
-  if (!processOrders.length) return <EmptyOrders text="Paid orders appear here while they are on their way." />;
+  if (!processOrders.length) return <EmptyOrders text={t("orders.emptyProcess")} />;
 
   return (
     <div className="space-y-6">
@@ -52,9 +54,9 @@ export default function ProcessOrders(props: ProcessOrdersProps) {
           order={order}
           actions={
             <>
-              <span className="self-center text-[12px] text-stone">On its way</span>
+              <span className="self-center text-[12px] text-stone">{t("orders.onItsWay")}</span>
               <button type="button" value={order._id} onClick={finishOrderHandler} className="btn-ink px-5 py-2.5">
-                I received it
+                {t("orders.received")}
               </button>
             </>
           }

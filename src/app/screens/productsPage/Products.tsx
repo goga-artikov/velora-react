@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Search, X } from "lucide-react";
@@ -29,9 +30,9 @@ interface ProductsProps {
 
 const LIMIT = 8;
 const sortOptions = [
-  { value: "createdAt", label: "New in" },
-  { value: "productViews", label: "Most viewed" },
-  { value: "productPrice", label: "Price, low to high" },
+  { value: "createdAt", label: "products.newIn" },
+  { value: "productViews", label: "products.mostViewed" },
+  { value: "productPrice", label: "products.priceLow" },
 ];
 
 export default function Products(props: ProductsProps) {
@@ -39,6 +40,7 @@ export default function Products(props: ProductsProps) {
   const { setProducts } = actionDispatch(useDispatch());
   const { products } = useSelector(productsRetriever);
   const location = useLocation();
+  const { t } = useTranslation();
 
   // URL'dagi ?collection=MEN ni boshlang'ich filtr qilib olamiz
   const initialCollection = new URLSearchParams(location.search).get("collection") as ProductCollection | null;
@@ -111,7 +113,7 @@ export default function Products(props: ProductsProps) {
   };
 
   const activeCollection = productSearch.productCollection;
-  const title = activeCollection ? collectionLabel(activeCollection) : productSearch.search ? `“${productSearch.search}”` : "Perfumes";
+  const title = activeCollection ? collectionLabel(activeCollection) : productSearch.search ? `“${productSearch.search}”` : t("products.title");
   const hasNext = products.length === LIMIT;
 
   return (
@@ -123,11 +125,11 @@ export default function Products(props: ProductsProps) {
           <h1 className="display mt-3 text-7xl sm:text-8xl">{title}</h1>
         </div>
         <div className="flex w-full items-center border-b border-ink md:w-80">
-          <label htmlFor="product-search" className="sr-only">Search by name or brand</label>
+          <label htmlFor="product-search" className="sr-only">{t("products.search")}</label>
           <input
             id="product-search"
             type="search"
-            placeholder="Search by name or brand"
+            placeholder={t("products.search")}
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             onKeyDown={(e) => {
@@ -136,11 +138,11 @@ export default function Products(props: ProductsProps) {
             className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-stone [&::-webkit-search-cancel-button]:hidden"
           />
           {searchText && (
-            <button type="button" aria-label="Clear search" onClick={() => setSearchText("")} className="px-1 text-stone">
+            <button type="button" aria-label={t("products.clear")} onClick={() => setSearchText("")} className="px-1 text-stone">
               <X size={16} strokeWidth={1.4} />
             </button>
           )}
-          <button type="button" aria-label="Search" onClick={searchProductHandler} className="pl-2">
+          <button type="button" aria-label={t("products.searchBtn")} onClick={searchProductHandler} className="pl-2">
             <Search size={18} strokeWidth={1.4} />
           </button>
         </div>
@@ -148,7 +150,7 @@ export default function Products(props: ProductsProps) {
 
       {/* filtrlar */}
       <div className="flex flex-col gap-4 border-y border-line py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-x-6 gap-y-2 text-[13px]" role="tablist" aria-label="Collections">
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-[13px]" role="tablist" aria-label={t("collections.aria")}>
           <button
             type="button"
             role="tab"
@@ -156,7 +158,7 @@ export default function Products(props: ProductsProps) {
             onClick={() => searchCollectionHandler()}
             className={!activeCollection ? "underline decoration-1 underline-offset-[6px]" : "text-stone hover:text-ink"}
           >
-            All
+            {t("products.all")}
           </button>
           {Object.values(ProductCollection).map((collection) => (
             <button
@@ -177,7 +179,7 @@ export default function Products(props: ProductsProps) {
         </div>
 
         <label className="flex items-center gap-3 text-[13px]">
-          <span className="text-stone">Sort</span>
+          <span className="text-stone">{t("products.sort")}</span>
           <select
             value={productSearch.order}
             onChange={(e) => searchOrderHandler(e.target.value)}
@@ -185,7 +187,7 @@ export default function Products(props: ProductsProps) {
           >
             {sortOptions.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </select>
@@ -195,10 +197,10 @@ export default function Products(props: ProductsProps) {
       {/* parfyumlar */}
       {products.length === 0 ? (
         <div className="py-28 text-center">
-          <p className="font-serif text-4xl">No perfumes found</p>
-          <p className="mt-3 text-sm text-stone">Try another name, a brand, or a different collection.</p>
+          <p className="font-serif text-4xl">{t("products.notFound")}</p>
+          <p className="mt-3 text-sm text-stone">{t("products.notFoundText")}</p>
           <button type="button" className="btn-line mt-8" onClick={() => searchCollectionHandler()}>
-            Show all perfumes
+            {t("products.showAll")}
           </button>
         </div>
       ) : (
@@ -211,14 +213,14 @@ export default function Products(props: ProductsProps) {
 
       {/* sahifalash */}
       {(productSearch.page > 1 || hasNext) && (
-        <nav className="mt-12 flex items-center justify-center gap-8 text-[13px]" aria-label="Pages">
+        <nav className="mt-12 flex items-center justify-center gap-8 text-[13px]" aria-label={t("products.pages")}>
           <button
             type="button"
             disabled={productSearch.page === 1}
             onClick={() => paginationHandler(productSearch.page - 1)}
             className="link-quiet disabled:text-stone disabled:no-underline"
           >
-            Previous
+            {t("products.prev")}
           </button>
           <span className="font-serif text-xl">{productSearch.page}</span>
           <button
@@ -227,7 +229,7 @@ export default function Products(props: ProductsProps) {
             onClick={() => paginationHandler(productSearch.page + 1)}
             className="link-quiet disabled:text-stone disabled:no-underline"
           >
-            Next
+            {t("products.next")}
           </button>
         </nav>
       )}

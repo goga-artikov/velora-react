@@ -1,7 +1,9 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useHistory } from "react-router-dom";
 import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import Basket from "./Basket";
+import LanguageSwitcher from "./LanguageSwitcher";
 import { CartItem } from "../../../lib/types/search";
 import { useGlobals } from "../hooks/useGlobals";
 import { serverApi } from "../../../lib/config";
@@ -31,6 +33,7 @@ export default function Navbar(props: NavbarProps) {
     handleLogoutRequest,
   } = props;
   const { authMember } = useGlobals();
+  const { t } = useTranslation();
   const history = useHistory();
   const [scrolled, setScrolled] = useState<boolean>(false);
   const [basketOpen, setBasketOpen] = useState<boolean>(false);
@@ -61,10 +64,10 @@ export default function Navbar(props: NavbarProps) {
   const tone = overHero ? "text-paper" : "text-ink";
 
   const links = [
-    { to: "/", label: "Home", exact: true, show: true },
-    { to: "/products", label: "Perfumes", exact: false, show: true },
-    { to: "/orders", label: "Orders", exact: false, show: !!authMember },
-    { to: "/member-page", label: "My page", exact: false, show: !!authMember },
+    { to: "/", label: t("nav.home"), exact: true, show: true },
+    { to: "/products", label: t("nav.perfumes"), exact: false, show: true },
+    { to: "/orders", label: t("nav.orders"), exact: false, show: !!authMember },
+    { to: "/member-page", label: t("nav.myPage"), exact: false, show: !!authMember },
   ].filter((link) => link.show);
 
   return (
@@ -80,7 +83,7 @@ export default function Navbar(props: NavbarProps) {
             <button
               type="button"
               className="md:hidden"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
               onClick={() => setMenuOpen(!menuOpen)}
             >
               {menuOpen ? <X size={20} strokeWidth={1.4} /> : <Menu size={20} strokeWidth={1.4} />}
@@ -101,25 +104,28 @@ export default function Navbar(props: NavbarProps) {
           </div>
 
           {/* o'rta: brend */}
-          <Link to="/" className="font-serif text-[22px] tracking-[0.32em] pl-[0.32em]" aria-label="Velora home">
+          <Link to="/" className="font-serif text-[22px] tracking-[0.32em] pl-[0.32em]" aria-label={t("nav.homeAria")}>
             VELORA
           </Link>
 
           {/* o'ng: qidiruv, akkaunt, savat */}
           <div className="flex items-center justify-end gap-5">
-            <button type="button" aria-label="Search perfumes" onClick={() => history.push("/products")}>
+            <div className="hidden sm:block">
+              <LanguageSwitcher />
+            </div>
+            <button type="button" aria-label={t("nav.search")} onClick={() => history.push("/products")}>
               <Search size={18} strokeWidth={1.4} />
             </button>
 
             {!authMember ? (
-              <button type="button" aria-label="Log in" onClick={() => setLoginOpen(true)}>
+              <button type="button" aria-label={t("nav.login")} onClick={() => setLoginOpen(true)}>
                 <User size={18} strokeWidth={1.4} />
               </button>
             ) : (
               <div className="relative" ref={accountRef}>
                 <button
                   type="button"
-                  aria-label="Account menu"
+                  aria-label={t("nav.accountMenu")}
                   aria-expanded={accountOpen}
                   onClick={() => setAccountOpen(!accountOpen)}
                   className="block h-7 w-7 overflow-hidden rounded-full ring-1 ring-current/30"
@@ -134,12 +140,12 @@ export default function Navbar(props: NavbarProps) {
                 </button>
                 {accountOpen && (
                   <div className="fade-in absolute right-0 top-10 w-52 border border-line bg-card py-2 text-[13px] text-ink shadow-[0_20px_40px_-20px_rgba(0,0,0,0.25)]">
-                    <p className="px-4 pb-2 text-stone">Signed in as {authMember.memberNick}</p>
+                    <p className="px-4 pb-2 text-stone">{t("nav.signedInAs", { name: authMember.memberNick })}</p>
                     <Link to="/member-page" onClick={() => setAccountOpen(false)} className="block px-4 py-2 hover:bg-paper">
-                      My page
+                      {t("nav.myPage")}
                     </Link>
                     <Link to="/orders" onClick={() => setAccountOpen(false)} className="block px-4 py-2 hover:bg-paper">
-                      Orders
+                      {t("nav.orders")}
                     </Link>
                     <button
                       type="button"
@@ -149,7 +155,7 @@ export default function Navbar(props: NavbarProps) {
                       }}
                       className="block w-full px-4 py-2 text-left hover:bg-paper"
                     >
-                      Log out
+                      {t("nav.logout")}
                     </button>
                   </div>
                 )}
@@ -158,7 +164,7 @@ export default function Navbar(props: NavbarProps) {
 
             <button
               type="button"
-              aria-label={`Open bag, ${bagCount} items`}
+              aria-label={t("nav.openBag", { count: bagCount })}
               onClick={() => setBasketOpen(true)}
               className="relative"
             >
@@ -189,13 +195,16 @@ export default function Navbar(props: NavbarProps) {
             {!authMember && (
               <div className="mt-6 flex gap-3">
                 <button type="button" className="btn-ink flex-1" onClick={() => { setMenuOpen(false); setLoginOpen(true); }}>
-                  Log in
+                  {t("nav.login")}
                 </button>
                 <button type="button" className="btn-line flex-1" onClick={() => { setMenuOpen(false); setSignupOpen(true); }}>
-                  Sign up
+                  {t("nav.signup")}
                 </button>
               </div>
             )}
+            <div className="mt-6">
+              <LanguageSwitcher inline />
+            </div>
           </div>
         )}
       </header>

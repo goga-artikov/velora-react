@@ -1,3 +1,4 @@
+import i18n from "../lib/i18n";
 import { useEffect, useState } from "react";
 import { Route, Switch, useLocation } from "react-router-dom";
 import HomePage from "./screens/homePage";
@@ -34,7 +35,7 @@ function App() {
     try {
       const member = new MemberService();
       await member.logout();
-      await sweetTopSuccessAlert("Logged out", 700);
+      await sweetTopSuccessAlert(i18n.t("alerts.loggedOut"), 700);
       setAuthMember(null);
     } catch (err) {
       console.log(err);

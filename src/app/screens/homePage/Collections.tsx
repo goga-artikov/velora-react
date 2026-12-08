@@ -1,6 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { ProductCollection } from "../../../lib/enums/product.enum";
-import { seedImage } from "../../../lib/format";
+import { seedImage, collectionLabel } from "../../../lib/format";
 
 // Har bir kolleksiya uchun bitta original flakon (backend seed rasmlari)
 const tiles = [
@@ -44,8 +45,9 @@ const tiles = [
 
 /** Kolleksiya bannerlari: MEN'S / WOMEN'S / UNISEX / NICHE */
 export default function Collections() {
+  const { t } = useTranslation();
   return (
-    <section className="grid gap-px bg-line md:grid-cols-2" aria-label="Collections">
+    <section className="grid gap-px bg-line md:grid-cols-2" aria-label={t("collections.aria")}>
       {tiles.map((tile) => (
         <Link
           key={tile.collection}
@@ -60,8 +62,8 @@ export default function Collections() {
               tile.wide ? "top-[7%] h-[48%] drop-shadow-[0_20px_20px_rgba(0,0,0,0.25)]" : "top-[8%] h-[58%] drop-shadow-[0_30px_30px_rgba(0,0,0,0.35)]"
             } ${tile.imageClass}`}
           />
-          <h2 className="display relative text-6xl sm:text-7xl lg:text-8xl">{tile.title}</h2>
-          <span className="link-quiet relative mt-4">View collection</span>
+          <h2 className="display relative text-6xl sm:text-7xl lg:text-8xl">{collectionLabel(tile.collection)}</h2>
+          <span className="link-quiet relative mt-4">{t("collections.view")}</span>
         </Link>
       ))}
     </section>

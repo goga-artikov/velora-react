@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { createSelector } from "reselect";
@@ -12,6 +13,7 @@ const popularProductsRetriever = createSelector(retrievePopularProducts, (popula
 /** Eng mashhur parfyum: chapda ma'lumot varag'i, o'ngda katta flakon */
 export default function Featured({ onAdd }: { onAdd: (item: CartItem) => void }) {
   const { popularProducts } = useSelector(popularProductsRetriever);
+  const { t } = useTranslation();
   const product = popularProducts[0];
   if (!product) return null;
 
@@ -20,7 +22,7 @@ export default function Featured({ onAdd }: { onAdd: (item: CartItem) => void })
       {/* ma'lumot varag'i */}
       <div className="flex flex-col justify-between px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.14em] text-stone">Most loved this season</p>
+          <p className="text-[11px] uppercase tracking-[0.14em] text-stone">{t("featured.eyebrow")}</p>
           <h2 className="display mt-4 text-6xl lg:text-7xl">{product.productName}</h2>
           <p className="mt-3 text-[13px] uppercase tracking-[0.1em]">{product.productBrand}</p>
           {product.productDesc && (
@@ -31,15 +33,15 @@ export default function Featured({ onAdd }: { onAdd: (item: CartItem) => void })
         <div className="mt-12">
           <dl className="max-w-md">
             <div className="spec-row">
-              <dt>Collection</dt>
+              <dt>{t("featured.collection")}</dt>
               <dd>{collectionLabel(product.productCollection)}</dd>
             </div>
             <div className="spec-row">
-              <dt>Size</dt>
+              <dt>{t("featured.size")}</dt>
               <dd>{product.productVolume} ml</dd>
             </div>
             <div className="spec-row">
-              <dt>Price</dt>
+              <dt>{t("featured.price")}</dt>
               <dd>{formatPrice(product.productPrice)}</dd>
             </div>
           </dl>
@@ -59,10 +61,10 @@ export default function Featured({ onAdd }: { onAdd: (item: CartItem) => void })
                 })
               }
             >
-              Add to bag
+              {t("featured.add")}
             </button>
             <Link to={`/products/${product._id}`} className="link-quiet">
-              View details
+              {t("featured.details")}
             </Link>
           </div>
         </div>

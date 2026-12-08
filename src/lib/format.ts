@@ -1,26 +1,15 @@
 import { ProductCollection } from "./enums/product.enum";
 import { serverApi } from "./config";
+import i18n from "./i18n";
 import { Product } from "./types/product";
 
 /** $325 yoki $1,240 */
 export const formatPrice = (value: number): string =>
   `$${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
-/** MEN -> Men's, NICHE -> Niche */
-export const collectionLabel = (collection: ProductCollection): string => {
-  switch (collection) {
-    case ProductCollection.MEN:
-      return "Men's";
-    case ProductCollection.WOMEN:
-      return "Women's";
-    case ProductCollection.UNISEX:
-      return "Unisex";
-    case ProductCollection.NICHE:
-      return "Niche";
-    default:
-      return collection;
-  }
-};
+/** MEN -> Men's / Erkaklar / 남성 (tanlangan tilda) */
+export const collectionLabel = (collection: ProductCollection): string =>
+  i18n.t(`collection.${collection}`, { defaultValue: collection });
 
 /** Backend'dagi rasm yo'li -> to'liq URL */
 export const imageUrl = (path?: string): string =>

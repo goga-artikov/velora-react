@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { T } from "../../../lib/types/common";
@@ -20,6 +21,7 @@ interface AuthenticationModalProps {
 export default function AuthenticationModal(props: AuthenticationModalProps) {
   const { signupOpen, loginOpen, handleSignupClose, handleLoginClose, setSignupOpen, setLoginOpen } = props;
   const { setAuthMember } = useGlobals();
+  const { t } = useTranslation();
   const [memberNick, setMemberNick] = useState<string>("");
   const [memberPhone, setMemberPhone] = useState<string>("");
   const [memberPassword, setMemberPassword] = useState<string>("");
@@ -115,30 +117,30 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
 
         {/* o'ng: forma */}
         <div className="relative p-8 sm:p-10">
-          <button type="button" aria-label="Close" onClick={close} className="absolute right-5 top-5 text-stone hover:text-ink">
+          <button type="button" aria-label={t("auth.close")} onClick={close} className="absolute right-5 top-5 text-stone hover:text-ink">
             <X size={20} strokeWidth={1.4} />
           </button>
 
           <h2 id="auth-title" className="font-serif text-4xl">
-            {signupOpen ? "Create an account" : "Welcome back"}
+            {signupOpen ? t("auth.signupTitle") : t("auth.loginTitle")}
           </h2>
           <p className="mt-2 text-sm text-stone">
-            {signupOpen ? "Save your bag and follow your orders." : "Log in to place orders and see your history."}
+            {signupOpen ? t("auth.signupText") : t("auth.loginText")}
           </p>
 
           <div className="mt-8 space-y-4">
             <div>
-              <label htmlFor="auth-nick" className="mb-1.5 block text-[12px] text-stone">Username</label>
+              <label htmlFor="auth-nick" className="mb-1.5 block text-[12px] text-stone">{t("auth.username")}</label>
               <input id="auth-nick" className="field" autoComplete="username" value={memberNick} onChange={handleUsername} />
             </div>
             {signupOpen && (
               <div>
-                <label htmlFor="auth-phone" className="mb-1.5 block text-[12px] text-stone">Phone number</label>
+                <label htmlFor="auth-phone" className="mb-1.5 block text-[12px] text-stone">{t("auth.phone")}</label>
                 <input id="auth-phone" className="field" autoComplete="tel" placeholder="010 1234 5678" value={memberPhone} onChange={handlePhone} />
               </div>
             )}
             <div>
-              <label htmlFor="auth-password" className="mb-1.5 block text-[12px] text-stone">Password</label>
+              <label htmlFor="auth-password" className="mb-1.5 block text-[12px] text-stone">{t("auth.password")}</label>
               <input
                 id="auth-password"
                 type="password"
@@ -156,13 +158,13 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
             className="btn-ink mt-8 w-full"
             onClick={signupOpen ? handleSignupRequest : handleLoginRequest}
           >
-            {signupOpen ? "Create account" : "Log in"}
+            {signupOpen ? t("auth.createAccount") : t("auth.login")}
           </button>
 
           <p className="mt-6 text-center text-[13px] text-stone">
-            {signupOpen ? "Already have an account? " : "New to Velora? "}
+            {signupOpen ? t("auth.haveAccount") : t("auth.newHere")}{" "}
             <button type="button" onClick={switchMode} className="text-ink underline underline-offset-4">
-              {signupOpen ? "Log in" : "Create an account"}
+              {signupOpen ? t("auth.login") : t("auth.createLink")}
             </button>
           </p>
         </div>

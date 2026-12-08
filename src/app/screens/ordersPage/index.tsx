@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { Link, useHistory } from "react-router-dom";
 import { MapPin } from "lucide-react";
@@ -32,6 +33,7 @@ export default function OrdersPage() {
   const counts = useSelector(countsRetriever);
   const { orderBuilder, authMember } = useGlobals();
   const history = useHistory();
+  const { t } = useTranslation();
   const [value, setValue] = useState("1");
   const [orderInquiry] = useState<OrderInquiry>({
     page: 1,
@@ -67,17 +69,17 @@ export default function OrdersPage() {
   if (!authMember) return null;
 
   const tabs = [
-    { value: "1", label: "To pay", count: counts.paused },
-    { value: "2", label: "On the way", count: counts.process },
-    { value: "3", label: "Delivered", count: counts.finished },
+    { value: "1", label: t("orders.toPay"), count: counts.paused },
+    { value: "2", label: t("orders.onWay"), count: counts.process },
+    { value: "3", label: t("orders.delivered"), count: counts.finished },
   ];
 
   return (
     <div className="mx-auto grid max-w-[1440px] gap-12 px-5 pb-24 pt-28 sm:px-8 lg:grid-cols-[1fr_320px]">
       <section>
-        <h1 className="display text-7xl sm:text-8xl">Orders</h1>
+        <h1 className="display text-7xl sm:text-8xl">{t("orders.title")}</h1>
 
-        <div className="mt-10 flex gap-8 border-b border-line text-[13px]" role="tablist" aria-label="Order status">
+        <div className="mt-10 flex gap-8 border-b border-line text-[13px]" role="tablist" aria-label={t("orders.statusAria")}>
           {tabs.map((tab) => (
             <button
               key={tab.value}
@@ -121,11 +123,11 @@ export default function OrdersPage() {
         <div className="mt-6 flex gap-3 border-t border-line pt-5 text-[13px]">
           <MapPin size={16} strokeWidth={1.4} className="mt-0.5 shrink-0 text-stone" />
           <p className={authMember.memberAddress ? "" : "text-stone"}>
-            {authMember.memberAddress || "No delivery address yet."}
+            {authMember.memberAddress || t("orders.noAddress")}
           </p>
         </div>
         <Link to="/member-page" className="link-quiet mt-6 inline-block">
-          {authMember.memberAddress ? "Edit details" : "Add address"}
+          {authMember.memberAddress ? t("orders.edit") : t("orders.addAddress")}
         </Link>
       </aside>
     </div>

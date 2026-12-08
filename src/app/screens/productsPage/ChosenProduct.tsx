@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { Link, useHistory, useParams } from "react-router-dom";
 import { ArrowLeft, Eye } from "lucide-react";
@@ -44,6 +45,7 @@ export default function ChosenProduct(props: ChosenProductProps) {
   const { setAdmin, setChosenProduct } = actionDispatch(useDispatch());
   const { chosenProduct } = useSelector(chosenProductRetriever);
   const { admin } = useSelector(adminRetriever);
+  const { t } = useTranslation();
   const [activeImage, setActiveImage] = useState<number>(0);
   const [sizes, setSizes] = useState<Product[]>([]); // shu atirning boshqa hajmlari
   const history = useHistory();
@@ -98,7 +100,7 @@ export default function ChosenProduct(props: ChosenProductProps) {
       {/* chap: flakon sahnasi */}
       <div className={`grain relative flex min-h-[70vh] flex-col items-center justify-center overflow-hidden lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] ${stageByCollection[chosenProduct.productCollection]}`}>
         <Link to="/products" className="absolute left-5 top-5 flex items-center gap-2 rounded-full bg-card/80 px-3 py-1.5 text-[12px] text-ink backdrop-blur sm:left-8">
-          <ArrowLeft size={14} strokeWidth={1.4} /> All perfumes
+          <ArrowLeft size={14} strokeWidth={1.4} /> {t("detail.back")}
         </Link>
         <img
           src={imageUrl(chosenProduct.productImages[activeImage])}
@@ -111,7 +113,7 @@ export default function ChosenProduct(props: ChosenProductProps) {
               <button
                 key={image}
                 type="button"
-                aria-label={`Image ${index + 1}`}
+                aria-label={t("detail.image", { n: index + 1 })}
                 onClick={() => setActiveImage(index)}
                 className={`h-14 w-12 bg-card/70 p-1 ring-1 ${index === activeImage ? "ring-ink" : "ring-transparent"}`}
               >
@@ -132,7 +134,7 @@ export default function ChosenProduct(props: ChosenProductProps) {
           <p className="text-right text-stone">
             {chosenProduct.productVolume} ml /
             <br />
-            Eau de parfum
+            {t("detail.edp")}
           </p>
         </div>
 
@@ -143,7 +145,7 @@ export default function ChosenProduct(props: ChosenProductProps) {
 
         {/* hajm tanlash: har bir hajm — alohida mahsulot, bosilganda o'sha sahifaga o'tadi */}
         <fieldset className="mt-12 max-w-lg">
-          <legend className="text-[12px] text-stone">Size</legend>
+          <legend className="text-[12px] text-stone">{t("detail.size")}</legend>
           <div className="mt-3 flex flex-wrap gap-2">
             {sizeOptions.map((item) => {
               const active = item._id === chosenProduct._id;
@@ -160,7 +162,7 @@ export default function ChosenProduct(props: ChosenProductProps) {
                 >
                   <span className={`block text-[14px] ${empty ? "line-through opacity-60" : ""}`}>{item.productVolume} ml</span>
                   <span className={`block text-[12px] ${active ? "text-paper/70" : "text-stone"}`}>
-                    {empty ? "Sold out" : formatPrice(item.productPrice)}
+                    {empty ? t("detail.soldOut") : formatPrice(item.productPrice)}
                   </span>
                 </button>
               );
@@ -170,33 +172,33 @@ export default function ChosenProduct(props: ChosenProductProps) {
 
         <dl className="mt-10 max-w-lg">
           <div className="spec-row">
-            <dt>House</dt>
+            <dt>{t("detail.house")}</dt>
             <dd>{chosenProduct.productBrand}</dd>
           </div>
           <div className="spec-row">
-            <dt>Collection</dt>
+            <dt>{t("detail.collection")}</dt>
             <dd>{collectionLabel(chosenProduct.productCollection)}</dd>
           </div>
           <div className="spec-row">
-            <dt>Availability</dt>
-            <dd>{soldOut ? "Sold out" : chosenProduct.productLeftCount < 5 ? `Only ${chosenProduct.productLeftCount} left` : "In stock"}</dd>
+            <dt>{t("detail.availability")}</dt>
+            <dd>{soldOut ? t("detail.soldOut") : chosenProduct.productLeftCount < 5 ? t("detail.onlyLeft", { count: chosenProduct.productLeftCount }) : t("detail.inStock")}</dd>
           </div>
           <div className="spec-row">
-            <dt>Price</dt>
+            <dt>{t("detail.price")}</dt>
             <dd className="font-serif text-2xl leading-none">{formatPrice(chosenProduct.productPrice)}</dd>
           </div>
         </dl>
 
         <button type="button" disabled={soldOut} onClick={addToBag} className="btn-ink mt-10 w-full max-w-lg py-4">
-          {soldOut ? "Sold out" : `Add to bag — ${formatPrice(chosenProduct.productPrice)}`}
+          {soldOut ? t("detail.soldOut") : t("detail.addToBag", { price: formatPrice(chosenProduct.productPrice) })}
         </button>
         <p className="mt-4 max-w-lg text-[12px] text-stone">
-          Free delivery on orders over $100. Orders under $100 are delivered for $5.
+          {t("detail.deliveryNote")}
         </p>
 
         <div className="mt-16 flex max-w-lg items-center justify-between border-t border-line pt-6 text-[12px] text-stone">
           <p>
-            Sold by {admin ? <span className="text-ink">{admin.memberNick}</span> : "Velora"}
+            {t("detail.soldBy")} {admin ? <span className="text-ink">{admin.memberNick}</span> : "Velora"}
             {admin?.memberPhone && <> · {admin.memberPhone}</>}
           </p>
           <p className="flex items-center gap-1.5">

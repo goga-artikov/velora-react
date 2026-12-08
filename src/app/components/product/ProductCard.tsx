@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useHistory } from "react-router-dom";
 import { Product } from "../../../lib/types/product";
 import { CartItem } from "../../../lib/types/search";
@@ -18,6 +19,7 @@ interface ProductCardProps {
 export default function ProductCard({ product, onAdd, badge, volumes }: ProductCardProps) {
   const hasSizes = !!volumes && volumes.length > 1;
   const history = useHistory();
+  const { t } = useTranslation();
   const soldOut = product.productLeftCount <= 0;
 
   const chooseProductHandler = () => history.push(`/products/${product._id}`);
@@ -46,7 +48,7 @@ export default function ProductCard({ product, onAdd, badge, volumes }: ProductC
         type="button"
         onClick={chooseProductHandler}
         className="my-6 flex flex-1 items-center justify-center"
-        aria-label={`View ${product.productBrand} ${product.productName}`}
+        aria-label={t("card.view", { name: `${product.productBrand} ${product.productName}` })}
       >
         <img
           src={imageUrl(product.productImages[0])}
@@ -78,7 +80,7 @@ export default function ProductCard({ product, onAdd, badge, volumes }: ProductC
           }}
           className="text-[11px] uppercase tracking-[0.14em] underline decoration-1 underline-offset-4 disabled:text-stone disabled:no-underline"
         >
-          {hasSizes ? "Choose size" : soldOut ? "Sold out" : "Add to bag"}
+          {hasSizes ? t("card.choose") : soldOut ? t("card.soldOut") : t("card.add")}
         </button>
       </footer>
     </article>
