@@ -1,21 +1,20 @@
-import React, { useEffect } from "react";
-import Statistics from "./Statistics";
-import PopularProducts from "./PopularProducts";
-import BestSellers from "./BestSellers";
-import NewProducts from "./NewProducts";
-import ActiveUsers from "./ActiveUsers";
-import Advertisement from "./Advertisement";
-import Events from "./Events";
-
+import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { Dispatch } from "@reduxjs/toolkit";
+import Hero from "./Hero";
+import Featured from "./Featured";
+import Collections from "./Collections";
+import NewProducts from "./NewProducts";
+import GiftBanner from "./GiftBanner";
+import BestSellers from "./BestSellers";
+import TopUsers from "./TopUsers";
+import Newsletter from "./Newsletter";
 import { setBestSellers, setNewProducts, setPopularProducts, setTopUsers } from "./slice";
 import { Product } from "../../../lib/types/product";
-import { Member } from "../../../lib/types/member";
-import { CartItem } from "../../../lib/types/search";
 import ProductService from "../../services/ProductService";
 import MemberService from "../../services/MemberService";
-import "../../../css/home.css";
+import { Member } from "../../../lib/types/member";
+import { CartItem } from "../../../lib/types/search";
 
 /** REDUX SLICE & SELECTOR */
 const actionDispatch = (dispatch: Dispatch) => ({
@@ -29,32 +28,31 @@ interface HomePageProps {
   onAdd: (item: CartItem) => void;
 }
 
-export default function HomePage(props: HomePageProps) {
-  const { onAdd } = props;
-  const { setPopularProducts, setNewProducts, setBestSellers, setTopUsers } =
-    actionDispatch(useDispatch());
+export default function HomePage({ onAdd }: HomePageProps) {
+  const { setPopularProducts, setNewProducts, setBestSellers, setTopUsers } = actionDispatch(useDispatch());
 
   useEffect(() => {
     const product = new ProductService();
 
-    // eng ko'p ko'rilganlar (hero slayderi ham shundan foydalanadi)
+    // Eng ko'p ko'rilgan parfyumlar
     product
       .getProducts({ page: 1, limit: 4, order: "productViews" })
       .then((data) => setPopularProducts(data))
       .catch((err) => console.log(err));
 
-    // eng yangilari
+    // Eng yangi parfyumlar
     product
-      .getProducts({ page: 1, limit: 4, order: "createdAt" })
+      .getProducts({ page: 1, limit: 8, order: "createdAt" })
       .then((data) => setNewProducts(data))
       .catch((err) => console.log(err));
 
-    // eng ko'p sotilganlar
+    // Eng ko'p sotilgan parfyumlar
     product
       .getBestSellers(4)
       .then((data) => setBestSellers(data))
       .catch((err) => console.log(err));
 
+    // Eng faol foydalanuvchilar
     const member = new MemberService();
     member
       .getTopUsers()
@@ -63,14 +61,15 @@ export default function HomePage(props: HomePageProps) {
   }, []);
 
   return (
-    <div className={"homepage"}>
-      <Statistics />
-      <PopularProducts onAdd={onAdd} />
-      <BestSellers />
+    <div className="homepage">
+      <Hero />
+      <Featured onAdd={onAdd} />
+      <Collections />
       <NewProducts onAdd={onAdd} />
-      <ActiveUsers />
-      <Advertisement />
-      <Events />
+      <BestSellers onAdd={onAdd} />
+      <TopUsers />
+      <GiftBanner />
+      <Newsletter />
     </div>
   );
 }

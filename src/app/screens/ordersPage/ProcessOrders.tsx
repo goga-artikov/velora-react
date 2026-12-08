@@ -1,8 +1,5 @@
-import React from "react";
-import { Box, Button, Stack } from "@mui/material";
-import TabPanel from "@mui/lab/TabPanel";
-import { createSelector } from "reselect";
 import { useSelector } from "react-redux";
+import { createSelector } from "reselect";
 import { retrieveProcessOrders } from "./selector";
 import { Order, OrderUpdateInput } from "../../../lib/types/order";
 import { Messages } from "../../../lib/config";
@@ -11,12 +8,10 @@ import { useGlobals } from "../../components/hooks/useGlobals";
 import OrderService from "../../services/OrderService";
 import { sweetErrorHandling } from "../../../lib/sweetAlert";
 import { T } from "../../../lib/types/common";
-import OrderBox from "./OrderBox";
+import OrderCard from "./OrderCard";
+import EmptyOrders from "./EmptyOrders";
 
-/** REDUX SELECTOR */
-const processOrdersRetriever = createSelector(retrieveProcessOrders, (processOrders) => ({
-  processOrders,
-}));
+const processOrdersRetriever = createSelector(retrieveProcessOrders, (processOrders) => processOrders);
 
 interface ProcessOrdersProps {
   setValue: (input: string) => void;
@@ -25,19 +20,16 @@ interface ProcessOrdersProps {
 export default function ProcessOrders(props: ProcessOrdersProps) {
   const { setValue } = props;
   const { authMember, setOrderBuilder } = useGlobals();
-  const { processOrders } = useSelector(processOrdersRetriever);
+  const processOrders = useSelector(processOrdersRetriever);
 
-  /** HANDLERS **/
-
+  // Buyurtmani FINISH holatiga o'tkazib, ro'yxatlarni yangilaydi
   const finishOrderHandler = async (e: T) => {
     try {
       if (!authMember) throw new Error(Messages.error2);
-      const input: OrderUpdateInput = {
-        orderId: e.currentTarget.value,
-        orderStatus: OrderStatus.FINISH,
-      };
+      const orderId = e.currentTarget.value;
+      const input: OrderUpdateInput = { orderId, orderStatus: OrderStatus.FINISH };
 
-      const confirmation = window.confirm("Did you receive this order?");
+      const confirmation = window.confirm("Have you received your order?");
       if (confirmation) {
         const order = new OrderService();
         await order.updateOrder(input);
@@ -50,19 +42,24 @@ export default function ProcessOrders(props: ProcessOrdersProps) {
     }
   };
 
+  if (!processOrders.length) return <EmptyOrders text="Paid orders appear here while they are on their way." />;
+
   return (
-    <TabPanel value={"2"}>
-      <Stack>
-        {processOrders.map((order: Order) => (
-          <OrderBox key={order._id} order={order}>
-            <span className={"order-date"}>Paid {new Date(order.updatedAt).toLocaleDateString()}</span>
-            <Button value={order._id} variant={"contained"} className={"pay-button"} onClick={finishOrderHandler}>
-              I received it
-            </Button>
-          </OrderBox>
-        ))}
-        {processOrders.length === 0 && <Box className={"no-data"}>No orders on the way.</Box>}
-      </Stack>
-    </TabPanel>
+    <div className="space-y-6">
+      {processOrders.map((order: Order) => (
+        <OrderCard
+          key={order._id}
+          order={order}
+          actions={
+            <>
+              <span className="self-center text-[12px] text-stone">On its way</span>
+              <button type="button" value={order._id} onClick={finishOrderHandler} className="btn-ink px-5 py-2.5">
+                I received it
+              </button>
+            </>
+          }
+        />
+      ))}
+    </div>
   );
 }

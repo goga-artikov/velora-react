@@ -1,10 +1,8 @@
-import React, { useEffect } from "react";
-import { Box, Container, Stack } from "@mui/material";
-import { useHistory } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useHistory } from "react-router-dom";
+import { MapPin } from "lucide-react";
 import { Settings } from "./Settings";
 import { useGlobals } from "../../components/hooks/useGlobals";
-import { memberImage } from "../../../lib/config";
-import "../../../css/userPage.css";
 
 export default function UserPage() {
   const history = useHistory();
@@ -17,28 +15,39 @@ export default function UserPage() {
   if (!authMember) return null;
 
   return (
-    <div className={"user-page"}>
-      <Container>
-        <Stack className={"my-page-frame"}>
-          <Stack className={"my-page-left"}>
-            <h1 className={"page-title"}>My page</h1>
-            <Box className={"menu-content"}>
-              <Settings />
-            </Box>
-          </Stack>
+    <div className="mx-auto grid max-w-[1440px] gap-12 px-5 pb-24 pt-28 sm:px-8 lg:grid-cols-[320px_1fr]">
+      <aside>
+        <p className="text-[11px] uppercase tracking-[0.14em] text-stone">My page</p>
+        <h1 className="display mt-3 text-6xl sm:text-7xl">{authMember.memberNick}</h1>
+        {authMember.memberDesc && (
+          <p className="mt-6 text-[14px] leading-relaxed text-stone">{authMember.memberDesc}</p>
+        )}
+        <dl className="mt-8">
+          <div className="spec-row">
+            <dt>Phone</dt>
+            <dd>{authMember.memberPhone}</dd>
+          </div>
+          <div className="spec-row">
+            <dt>Points</dt>
+            <dd>{authMember.memberPoints}</dd>
+          </div>
+          <div className="spec-row">
+            <dt>Address</dt>
+            <dd className="flex gap-2">
+              <MapPin size={14} strokeWidth={1.4} className="mt-0.5 shrink-0 text-stone" />
+              {authMember.memberAddress || "Not added yet"}
+            </dd>
+          </div>
+        </dl>
+        <Link to="/orders" className="link-quiet mt-8 inline-block">
+          See my orders
+        </Link>
+      </aside>
 
-          <Stack className={"my-page-right"}>
-            <Box className={"order-info-box"}>
-              <Stack className={"member-box"}>
-                <img src={memberImage(authMember.memberImage)} className={"order-user-avatar"} alt="" />
-                <span className={"order-user-name"}>{authMember.memberNick}</span>
-                <span className={"order-user-prof"}>{authMember.memberPoints} points</span>
-                <span className={"user-desc"}>{authMember.memberDesc || "No description yet."}</span>
-              </Stack>
-            </Box>
-          </Stack>
-        </Stack>
-      </Container>
+      <section>
+        <h2 className="mb-6 font-serif text-3xl">Account details</h2>
+        <Settings />
+      </section>
     </div>
   );
 }

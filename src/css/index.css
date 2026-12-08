@@ -1,52 +1,108 @@
-/* ===== VELORA: umumiy tokenlar ===== */
-:root {
-  --ink: #121212;
-  --muted: #6b6b6b;
-  --line: #e6e4e1;
-  --paper: #ffffff;
-  --canvas: #f3f1ee;
-  --accent: #c8875a;
-  --glass: rgba(255, 255, 255, 0.22);
-  --radius-lg: 28px;
-  --radius-md: 18px;
+@import "tailwindcss";
+
+/* ============================================================
+   VELORA — dizayn tokenlari (ÉTHER uslubi)
+   Oq-kulrang qog'oz, qora siyoh, nozik serif sarlavhalar,
+   yashil adirlar, jigarrang va havorang aksentlar.
+   ============================================================ */
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+
+  --color-paper: #f1f1ee;     /* sahifa foni */
+  --color-card: #fbfbf9;      /* mahsulot kartalari */
+  --color-ink: #161616;       /* asosiy matn */
+  --color-stone: #7c7c77;     /* ikkinchi darajali matn */
+  --color-line: #dadad5;      /* ingichka chiziqlar */
+  --color-moss: #233a2c;      /* adirlar yashili */
+  --color-fern: #4f6b52;
+  --color-umber: #5a3420;     /* jigarrang aksent */
+  --color-ember: #b8642a;
+  --color-mist: #9fb7d1;      /* havorang aksent */
 }
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  color: var(--ink);
-  background: var(--canvas);
-  -webkit-font-smoothing: antialiased;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-img {
-  max-width: 100%;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Kolleksiya sahnalari (rasm ostidagi iliq fon) */
-.tone-amber { background: radial-gradient(120% 90% at 70% 30%, #f3d2b3 0%, #d89a6c 55%, #a8643c 100%); }
-.tone-rose  { background: radial-gradient(120% 90% at 70% 30%, #f6d9d6 0%, #dca0a0 55%, #a96670 100%); }
-.tone-sage  { background: radial-gradient(120% 90% at 70% 30%, #e1e6d3 0%, #a8b48f 55%, #6f7c5c 100%); }
-.tone-slate { background: radial-gradient(120% 90% at 70% 30%, #dde2e8 0%, #9aa6b4 55%, #5d6876 100%); }
-.tone-ink   { background: radial-gradient(120% 90% at 70% 30%, #4a4a4a 0%, #262626 60%, #121212 100%); color: #fff; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-paper font-sans text-ink;
+    font-weight: 400;
+  }
+  ::selection {
+    @apply bg-moss text-paper;
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-ink);
+    outline-offset: 3px;
   }
 }
+
+@layer components {
+  /* Katta serif sarlavha (ÉTHER, MEN'S, WOMEN'S) */
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    line-height: 0.92;
+  }
+
+  /* Ingichka, kichik harfli havola (VIEW COLLECTIONS) */
+  .link-quiet {
+    @apply text-[11px] tracking-[0.14em] uppercase underline underline-offset-4 decoration-1;
+  }
+
+  /* Qora to'rtburchak tugma (SUBSCRIBE) */
+  .btn-ink {
+    @apply inline-flex items-center justify-center gap-2 bg-ink px-6 py-3 text-[12px] tracking-[0.12em] uppercase text-paper transition-colors hover:bg-black disabled:opacity-40;
+  }
+  .btn-line {
+    @apply inline-flex items-center justify-center gap-2 border border-ink px-6 py-3 text-[12px] tracking-[0.12em] uppercase transition-colors hover:bg-ink hover:text-paper;
+  }
+
+  .field {
+    @apply w-full border border-line bg-card px-4 py-3 text-sm outline-none transition-colors placeholder:text-stone/70 focus:border-ink;
+  }
+
+  /* Ma'lumot jadvali (Occasion / Overview / Size / Price) */
+  .spec-row {
+    @apply grid grid-cols-[110px_1fr] gap-4 border-t border-line py-3 text-[13px];
+  }
+  .spec-row > dt {
+    @apply text-stone;
+  }
+
+  /* Shovqin (film grain) teksturasi */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.12;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Hero yozuvi sekin paydo bo'ladi — sahifadagi yagona "katta" harakat */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(18px); letter-spacing: 0.06em; }
+  to   { opacity: 1; transform: translateY(0); letter-spacing: 0.02em; }
+}
+.rise-in { animation: rise-in 1.6s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+
+@keyframes drawer-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.drawer-in { animation: drawer-in 0.35s cubic-bezier(0.2, 0.7, 0.1, 1); }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade-in 0.25s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in, .drawer-in, .fade-in { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* SweetAlert2 — Velora uslubida */
+.swal2-popup { border-radius: 0 !important; font-family: var(--font-sans) !important; }
+.swal2-title { font-family: var(--font-serif) !important; font-weight: 400 !important; }
+.swal2-confirm { border-radius: 0 !important; background: var(--color-ink) !important; }

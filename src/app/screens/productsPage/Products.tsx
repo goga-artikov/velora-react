@@ -1,47 +1,38 @@
-import React, { ChangeEvent, useEffect, useState } from "react";
-import { Box, Button, Container, Stack } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
-import Pagination from "@mui/material/Pagination";
-import PaginationItem from "@mui/material/PaginationItem";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { Search, X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { Dispatch } from "@reduxjs/toolkit";
 import { createSelector } from "reselect";
 import { setProducts } from "./slice";
 import { retrieveProducts } from "./selector";
 import { Product, ProductInquiry } from "../../../lib/types/product";
-import { CartItem } from "../../../lib/types/search";
-import { ProductCollection } from "../../../lib/enums/product.enum";
 import ProductService from "../../services/ProductService";
-import ProductCard from "../../components/productCard";
+import { ProductCollection } from "../../../lib/enums/product.enum";
+import { CartItem } from "../../../lib/types/search";
+import ProductCard from "../../components/product/ProductCard";
+import { collectionLabel } from "../../../lib/format";
 
-/** REDUX SLICE & SELECTOR */
+/** DISPATCHER: parfyumlar ro'yxatini Redux Store-ga yuborish */
 const actionDispatch = (dispatch: Dispatch) => ({
   setProducts: (data: Product[]) => dispatch(setProducts(data)),
 });
 
+/** SELECTOR: Store'dagi 'products' ro'yxatini o'qib olish */
 const productsRetriever = createSelector(retrieveProducts, (products) => ({
   products,
 }));
 
-const collections = [
-  { value: ProductCollection.MEN, label: "For him" },
-  { value: ProductCollection.WOMEN, label: "For her" },
-  { value: ProductCollection.UNISEX, label: "Unisex" },
-  { value: ProductCollection.NICHE, label: "Niche" },
-];
-
-const orders = [
-  { value: "createdAt", label: "Newest" },
-  { value: "productPrice", label: "Price" },
-  { value: "productViews", label: "Most viewed" },
-];
-
 interface ProductsProps {
   onAdd: (item: CartItem) => void;
 }
+
+const LIMIT = 8;
+const sortOptions = [
+  { value: "createdAt", label: "New in" },
+  { value: "productViews", label: "Most viewed" },
+  { value: "productPrice", label: "Price, low to high" },
+];
 
 export default function Products(props: ProductsProps) {
   const { onAdd } = props;
@@ -49,19 +40,31 @@ export default function Products(props: ProductsProps) {
   const { products } = useSelector(productsRetriever);
   const location = useLocation();
 
-  // ?collection=MEN kabi havoladan kelgan kolleksiya
-  const queryCollection = new URLSearchParams(location.search).get("collection") as ProductCollection | null;
+  // URL'dagi ?collection=MEN ni boshlang'ich filtr qilib olamiz
+  const initialCollection = new URLSearchParams(location.search).get("collection") as ProductCollection | null;
 
+  // Filtrlash so'rovi (Inquiry) state-i
   const [productSearch, setProductSearch] = useState<ProductInquiry>({
     page: 1,
-    limit: 8,
+    limit: LIMIT,
     order: "createdAt",
-    productCollection: queryCollection ?? undefined,
+    ...(initialCollection ? { productCollection: initialCollection } : {}),
     search: "",
   });
   const [searchText, setSearchText] = useState<string>("");
 
-  // filtr o'zgarsa backenddan qayta olamiz
+  // Footer yoki kolleksiya bannerlaridan kelganda filtrni yangilash
+  useEffect(() => {
+    const collection = new URLSearchParams(location.search).get("collection") as ProductCollection | null;
+    setProductSearch((prev) => {
+      const next = { ...prev, page: 1 };
+      if (collection) next.productCollection = collection;
+      else delete next.productCollection;
+      return next;
+    });
+  }, [location.search]);
+
+  // productSearch o'zgarganda backenddan ma'lumot olish va Redux-ga yuklash
   useEffect(() => {
     const product = new ProductService();
     product
@@ -70,121 +73,164 @@ export default function Products(props: ProductsProps) {
       .catch((err) => console.log(err));
   }, [productSearch]);
 
-  // havoladagi kolleksiya o'zgarsa (footer/hero tugmalari) filtrni yangilaymiz
-  useEffect(() => {
-    setProductSearch((prev) => ({ ...prev, page: 1, productCollection: queryCollection ?? undefined }));
-  }, [queryCollection]);
-
   useEffect(() => {
     if (searchText === "") {
-      setProductSearch((prev) => ({ ...prev, search: "" }));
+      productSearch.search = "";
+      setProductSearch({ ...productSearch });
     }
   }, [searchText]);
 
   /** HANDLERS **/
 
   const searchCollectionHandler = (collection?: ProductCollection) => {
+    delete productSearch.search;
+    productSearch.page = 1;
+    if (collection) productSearch.productCollection = collection;
+    else delete productSearch.productCollection;
     setSearchText("");
-    setProductSearch({ ...productSearch, page: 1, search: "", productCollection: collection });
+    setProductSearch({ ...productSearch });
   };
 
   const searchOrderHandler = (order: string) => {
-    setProductSearch({ ...productSearch, page: 1, order: order });
+    productSearch.page = 1;
+    productSearch.order = order;
+    setProductSearch({ ...productSearch });
   };
 
   const searchProductHandler = () => {
-    setProductSearch({ ...productSearch, page: 1, productCollection: undefined, search: searchText });
+    delete productSearch.productCollection;
+    productSearch.page = 1;
+    productSearch.search = searchText;
+    setProductSearch({ ...productSearch });
   };
 
-  const paginationHandler = (e: ChangeEvent<any>, value: number) => {
-    setProductSearch({ ...productSearch, page: value });
+  const paginationHandler = (value: number) => {
+    productSearch.page = value;
+    setProductSearch({ ...productSearch });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const activeCollection = productSearch.productCollection;
+  const title = activeCollection ? collectionLabel(activeCollection) : productSearch.search ? `“${productSearch.search}”` : "Perfumes";
+  const hasNext = products.length === LIMIT;
 
   return (
-    <div className={"products"}>
-      <Container>
-        <Stack className={"products-head"}>
-          <Box>
-            <h1>Perfumes</h1>
-            <p>Search by brand or name, or pick a collection.</p>
-          </Box>
-          <Stack className={"single-search-big-box"}>
-            <input
-              type={"search"}
-              className={"single-search-input"}
-              name={"singleResearch"}
-              placeholder={"Dior, Creed, Santal..."}
-              aria-label="Search perfumes"
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") searchProductHandler();
-              }}
-            />
-            <Button
-              className={"single-button-search"}
-              variant={"contained"}
-              endIcon={<SearchIcon />}
-              onClick={searchProductHandler}
-            >
-              Search
-            </Button>
-          </Stack>
-        </Stack>
-
-        <Stack className={"filter-row"}>
-          <Stack className={"chip-group"} role="group" aria-label="Collection">
-            <button
-              className={`chip ${!productSearch.productCollection ? "active" : ""}`}
-              onClick={() => searchCollectionHandler(undefined)}
-            >
-              All
-            </button>
-            {collections.map((c) => (
-              <button
-                key={c.value}
-                className={`chip ${productSearch.productCollection === c.value ? "active" : ""}`}
-                onClick={() => searchCollectionHandler(c.value)}
-              >
-                {c.label}
-              </button>
-            ))}
-          </Stack>
-          <Stack className={"chip-group"} role="group" aria-label="Sort">
-            <span className={"sort-label"}>Sort</span>
-            {orders.map((o) => (
-              <button
-                key={o.value}
-                className={`chip small ${productSearch.order === o.value ? "active" : ""}`}
-                onClick={() => searchOrderHandler(o.value)}
-              >
-                {o.label}
-              </button>
-            ))}
-          </Stack>
-        </Stack>
-
-        {products.length !== 0 ? (
-          <Box className={"cards-grid"}>
-            {products.map((product: Product) => (
-              <ProductCard key={product._id} product={product} onAdd={onAdd} />
-            ))}
-          </Box>
-        ) : (
-          <Box className={"no-data"}>No perfumes match this search. Try another brand or collection.</Box>
-        )}
-
-        <Stack className={"pagination-section"}>
-          <Pagination
-            count={products.length < productSearch.limit ? productSearch.page : productSearch.page + 1}
-            page={productSearch.page}
-            renderItem={(item) => (
-              <PaginationItem components={{ previous: ArrowBackIcon, next: ArrowForwardIcon }} {...item} />
-            )}
-            onChange={paginationHandler}
+    <div className="mx-auto max-w-[1440px] px-5 pb-24 sm:px-8">
+      {/* sarlavha + qidiruv */}
+      <header className="grid gap-8 pb-10 pt-14 md:grid-cols-[1fr_auto] md:items-end">
+        <div>
+          <p className="text-[11px] uppercase tracking-[0.14em] text-stone">Velora Parfums</p>
+          <h1 className="display mt-3 text-7xl sm:text-8xl">{title}</h1>
+        </div>
+        <div className="flex w-full items-center border-b border-ink md:w-80">
+          <label htmlFor="product-search" className="sr-only">Search by name or brand</label>
+          <input
+            id="product-search"
+            type="search"
+            placeholder="Search by name or brand"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") searchProductHandler();
+            }}
+            className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-stone [&::-webkit-search-cancel-button]:hidden"
           />
-        </Stack>
-      </Container>
+          {searchText && (
+            <button type="button" aria-label="Clear search" onClick={() => setSearchText("")} className="px-1 text-stone">
+              <X size={16} strokeWidth={1.4} />
+            </button>
+          )}
+          <button type="button" aria-label="Search" onClick={searchProductHandler} className="pl-2">
+            <Search size={18} strokeWidth={1.4} />
+          </button>
+        </div>
+      </header>
+
+      {/* filtrlar */}
+      <div className="flex flex-col gap-4 border-y border-line py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-[13px]" role="tablist" aria-label="Collections">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!activeCollection}
+            onClick={() => searchCollectionHandler()}
+            className={!activeCollection ? "underline decoration-1 underline-offset-[6px]" : "text-stone hover:text-ink"}
+          >
+            All
+          </button>
+          {Object.values(ProductCollection).map((collection) => (
+            <button
+              key={collection}
+              type="button"
+              role="tab"
+              aria-selected={activeCollection === collection}
+              onClick={() => searchCollectionHandler(collection)}
+              className={
+                activeCollection === collection
+                  ? "underline decoration-1 underline-offset-[6px]"
+                  : "text-stone hover:text-ink"
+              }
+            >
+              {collectionLabel(collection)}
+            </button>
+          ))}
+        </div>
+
+        <label className="flex items-center gap-3 text-[13px]">
+          <span className="text-stone">Sort</span>
+          <select
+            value={productSearch.order}
+            onChange={(e) => searchOrderHandler(e.target.value)}
+            className="cursor-pointer bg-transparent pr-1 outline-none"
+          >
+            {sortOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {/* parfyumlar */}
+      {products.length === 0 ? (
+        <div className="py-28 text-center">
+          <p className="font-serif text-4xl">No perfumes found</p>
+          <p className="mt-3 text-sm text-stone">Try another name, a brand, or a different collection.</p>
+          <button type="button" className="btn-line mt-8" onClick={() => searchCollectionHandler()}>
+            Show all perfumes
+          </button>
+        </div>
+      ) : (
+        <div className="mt-10 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          {products.map((product: Product) => (
+            <ProductCard key={product._id} product={product} onAdd={onAdd} />
+          ))}
+        </div>
+      )}
+
+      {/* sahifalash */}
+      {(productSearch.page > 1 || hasNext) && (
+        <nav className="mt-12 flex items-center justify-center gap-8 text-[13px]" aria-label="Pages">
+          <button
+            type="button"
+            disabled={productSearch.page === 1}
+            onClick={() => paginationHandler(productSearch.page - 1)}
+            className="link-quiet disabled:text-stone disabled:no-underline"
+          >
+            Previous
+          </button>
+          <span className="font-serif text-xl">{productSearch.page}</span>
+          <button
+            type="button"
+            disabled={!hasNext}
+            onClick={() => paginationHandler(productSearch.page + 1)}
+            className="link-quiet disabled:text-stone disabled:no-underline"
+          >
+            Next
+          </button>
+        </nav>
+      )}
     </div>
   );
 }

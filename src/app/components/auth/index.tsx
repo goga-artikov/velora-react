@@ -1,12 +1,12 @@
-import React, { useState } from "react";
-import { Backdrop, Box, Fab, Fade, Modal, Stack, TextField } from "@mui/material";
-import LoginIcon from "@mui/icons-material/Login";
+import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import { T } from "../../../lib/types/common";
 import MemberService from "../../services/MemberService";
 import { LoginInput, MemberInput } from "../../../lib/types/member";
 import { Messages } from "../../../lib/config";
 import { sweetErrorHandling } from "../../../lib/sweetAlert";
 import { useGlobals } from "../hooks/useGlobals";
+import Hills from "../product/Hills";
 
 interface AuthenticationModalProps {
   signupOpen: boolean;
@@ -24,6 +24,17 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
   const [memberPhone, setMemberPhone] = useState<string>("");
   const [memberPassword, setMemberPassword] = useState<string>("");
 
+  const open = signupOpen || loginOpen;
+  const close = () => (signupOpen ? handleSignupClose() : handleLoginClose());
+
+  // Esc bilan yopish
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   /** HANDLERS **/
 
   const handleUsername = (e: T) => setMemberNick(e.target.value);
@@ -37,18 +48,9 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
     }
   };
 
-  // login <-> signup oynasini almashtirish
-  const switchToSignup = () => {
-    handleLoginClose();
-    setSignupOpen(true);
-  };
-  const switchToLogin = () => {
-    handleSignupClose();
-    setLoginOpen(true);
-  };
-
   const handleSignupRequest = async () => {
     try {
+      // 3 ta maydon ham to'ldirilganini tekshiramiz
       const isFulfill = memberNick !== "" && memberPhone !== "" && memberPassword !== "";
       if (!isFulfill) throw new Error(Messages.error3);
 
@@ -88,89 +90,83 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
     }
   };
 
-  const renderSide = (title: string, text: string) => (
-    <Box className={"auth-side"}>
-      <span className={"brand-logo light"}>
-        <b>Vel</b>ora
-      </span>
-      <Box>
-        <h3>{title}</h3>
-        <p>{text}</p>
-      </Box>
-    </Box>
-  );
+  const switchMode = () => {
+    if (signupOpen) {
+      setSignupOpen(false);
+      setLoginOpen(true);
+    } else {
+      setLoginOpen(false);
+      setSignupOpen(true);
+    }
+  };
+
+  if (!open) return null;
 
   return (
-    <div>
-      <Modal
-        aria-labelledby="signup-title"
-        className={"auth-modal"}
-        open={signupOpen}
-        onClose={handleSignupClose}
-        closeAfterTransition
-        BackdropComponent={Backdrop}
-        BackdropProps={{ timeout: 500 }}
-      >
-        <Fade in={signupOpen}>
-          <Stack className={"auth-paper"} direction={"row"}>
-            {renderSide("Join Velora", "Every paid order earns you a point. Top members appear on the home page.")}
-            <Stack className={"auth-form"}>
-              <h2 id="signup-title">Create an account</h2>
-              <TextField label="Nickname" variant="outlined" onChange={handleUsername} />
-              <TextField label="Phone number" variant="outlined" onChange={handlePhone} />
-              <TextField
-                label="Password"
-                type={"password"}
-                variant="outlined"
-                onChange={handlePassword}
-                onKeyDown={handlePasswordKeyDown}
-              />
-              <Fab variant="extended" color="primary" className={"auth-submit"} onClick={handleSignupRequest}>
-                <LoginIcon sx={{ mr: 1 }} />
-                Sign up
-              </Fab>
-              <button className={"text-link"} onClick={switchToLogin}>
-                Already have an account? Log in
-              </button>
-            </Stack>
-          </Stack>
-        </Fade>
-      </Modal>
+    <div className="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div className="fade-in absolute inset-0 bg-ink/50" onClick={close} />
 
-      <Modal
-        aria-labelledby="login-title"
-        className={"auth-modal"}
-        open={loginOpen}
-        onClose={handleLoginClose}
-        closeAfterTransition
-        BackdropComponent={Backdrop}
-        BackdropProps={{ timeout: 500 }}
-      >
-        <Fade in={loginOpen}>
-          <Stack className={"auth-paper"} direction={"row"}>
-            {renderSide("Welcome back", "Log in to order, pay and follow your deliveries.")}
-            <Stack className={"auth-form"}>
-              <h2 id="login-title">Log in</h2>
-              <TextField label="Nickname" variant="outlined" value={memberNick} onChange={handleUsername} />
-              <TextField
-                label="Password"
-                type={"password"}
-                variant="outlined"
+      <div className="fade-in relative grid w-full max-w-3xl overflow-hidden bg-paper md:grid-cols-2">
+        {/* chap: manzara */}
+        <div className="grain relative hidden min-h-[460px] md:block">
+          <Hills className="absolute inset-0 h-full w-full" />
+          <p className="display absolute inset-x-0 bottom-10 text-center text-6xl text-paper">Velora</p>
+        </div>
+
+        {/* o'ng: forma */}
+        <div className="relative p-8 sm:p-10">
+          <button type="button" aria-label="Close" onClick={close} className="absolute right-5 top-5 text-stone hover:text-ink">
+            <X size={20} strokeWidth={1.4} />
+          </button>
+
+          <h2 id="auth-title" className="font-serif text-4xl">
+            {signupOpen ? "Create an account" : "Welcome back"}
+          </h2>
+          <p className="mt-2 text-sm text-stone">
+            {signupOpen ? "Save your bag and follow your orders." : "Log in to place orders and see your history."}
+          </p>
+
+          <div className="mt-8 space-y-4">
+            <div>
+              <label htmlFor="auth-nick" className="mb-1.5 block text-[12px] text-stone">Username</label>
+              <input id="auth-nick" className="field" autoComplete="username" value={memberNick} onChange={handleUsername} />
+            </div>
+            {signupOpen && (
+              <div>
+                <label htmlFor="auth-phone" className="mb-1.5 block text-[12px] text-stone">Phone number</label>
+                <input id="auth-phone" className="field" autoComplete="tel" placeholder="010 1234 5678" value={memberPhone} onChange={handlePhone} />
+              </div>
+            )}
+            <div>
+              <label htmlFor="auth-password" className="mb-1.5 block text-[12px] text-stone">Password</label>
+              <input
+                id="auth-password"
+                type="password"
+                className="field"
+                autoComplete={signupOpen ? "new-password" : "current-password"}
                 value={memberPassword}
                 onChange={handlePassword}
                 onKeyDown={handlePasswordKeyDown}
               />
-              <Fab variant="extended" color="primary" className={"auth-submit"} onClick={handleLoginRequest}>
-                <LoginIcon sx={{ mr: 1 }} />
-                Log in
-              </Fab>
-              <button className={"text-link"} onClick={switchToSignup}>
-                No account yet? Sign up
-              </button>
-            </Stack>
-          </Stack>
-        </Fade>
-      </Modal>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="btn-ink mt-8 w-full"
+            onClick={signupOpen ? handleSignupRequest : handleLoginRequest}
+          >
+            {signupOpen ? "Create account" : "Log in"}
+          </button>
+
+          <p className="mt-6 text-center text-[13px] text-stone">
+            {signupOpen ? "Already have an account? " : "New to Velora? "}
+            <button type="button" onClick={switchMode} className="text-ink underline underline-offset-4">
+              {signupOpen ? "Log in" : "Create an account"}
+            </button>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
