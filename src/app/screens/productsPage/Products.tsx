@@ -28,7 +28,8 @@ interface ProductsProps {
   onAdd: (item: CartItem) => void;
 }
 
-const LIMIT = 8;
+// har bir atirning 2–3 hajmi alohida mahsulot, ular bitta kartaga yig'iladi — shuning uchun ko'proq olamiz
+const LIMIT = 24;
 const sortOptions = [
   { value: "createdAt", label: "products.newIn" },
   { value: "productViews", label: "products.mostViewed" },

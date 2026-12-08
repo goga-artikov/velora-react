@@ -33,7 +33,7 @@ export default function NewProducts({ onAdd }: { onAdd: (item: CartItem) => void
         </p>
       ) : (
         <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {groupPerfumes(newProducts).map(({ product, volumes }) => (
+          {groupPerfumes(newProducts).slice(0, 4).map(({ product, volumes }) => (
             <ProductCard
               key={product._id}
               product={product}

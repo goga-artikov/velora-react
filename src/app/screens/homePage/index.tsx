@@ -1,3 +1,4 @@
+import { groupPerfumes } from "../../../lib/format";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { Dispatch } from "@reduxjs/toolkit";
@@ -36,13 +37,14 @@ export default function HomePage({ onAdd }: HomePageProps) {
 
     // Eng ko'p ko'rilgan parfyumlar
     product
-      .getProducts({ page: 1, limit: 4, order: "productViews" })
-      .then((data) => setPopularProducts(data))
+      .getProducts({ page: 1, limit: 12, order: "productViews" })
+      // bir atirning har xil hajmlari takrorlanmasin: har atirdan bittasi, jami 4 ta
+      .then((data) => setPopularProducts(groupPerfumes(data).map((g) => g.product).slice(0, 4)))
       .catch((err) => console.log(err));
 
     // Eng yangi parfyumlar
     product
-      .getProducts({ page: 1, limit: 8, order: "createdAt" })
+      .getProducts({ page: 1, limit: 16, order: "createdAt" })
       .then((data) => setNewProducts(data))
       .catch((err) => console.log(err));
 
