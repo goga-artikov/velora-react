@@ -13,6 +13,11 @@ export const retrieveNewProducts = createSelector(
   (HomePage) => HomePage.newProducts,
 );
 
+export const retrieveBestSellers = createSelector(
+  selectHomePage,
+  (HomePage) => HomePage.bestSellers,
+);
+
 export const retrieveTopUsers = createSelector(
   selectHomePage,
   (HomePage) => HomePage.topUsers,

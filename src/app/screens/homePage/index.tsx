@@ -6,17 +6,22 @@ import Featured from "./Featured";
 import Collections from "./Collections";
 import NewProducts from "./NewProducts";
 import GiftBanner from "./GiftBanner";
-import PopularProducts from "./PopularProducts";
+import BestSellers from "./BestSellers";
+import TopUsers from "./TopUsers";
 import Newsletter from "./Newsletter";
-import { setNewProducts, setPopularProducts } from "./slice";
+import { setBestSellers, setNewProducts, setPopularProducts, setTopUsers } from "./slice";
 import { Product } from "../../../lib/types/product";
 import ProductService from "../../services/ProductService";
+import MemberService from "../../services/MemberService";
+import { Member } from "../../../lib/types/member";
 import { CartItem } from "../../../lib/types/search";
 
 /** REDUX SLICE & SELECTOR */
 const actionDispatch = (dispatch: Dispatch) => ({
   setPopularProducts: (data: Product[]) => dispatch(setPopularProducts(data)),
   setNewProducts: (data: Product[]) => dispatch(setNewProducts(data)),
+  setBestSellers: (data: Product[]) => dispatch(setBestSellers(data)),
+  setTopUsers: (data: Member[]) => dispatch(setTopUsers(data)),
 });
 
 interface HomePageProps {
@@ -24,7 +29,7 @@ interface HomePageProps {
 }
 
 export default function HomePage({ onAdd }: HomePageProps) {
-  const { setPopularProducts, setNewProducts } = actionDispatch(useDispatch());
+  const { setPopularProducts, setNewProducts, setBestSellers, setTopUsers } = actionDispatch(useDispatch());
 
   useEffect(() => {
     const product = new ProductService();
@@ -40,6 +45,19 @@ export default function HomePage({ onAdd }: HomePageProps) {
       .getProducts({ page: 1, limit: 8, order: "createdAt" })
       .then((data) => setNewProducts(data))
       .catch((err) => console.log(err));
+
+    // Eng ko'p sotilgan parfyumlar
+    product
+      .getBestSellers(4)
+      .then((data) => setBestSellers(data))
+      .catch((err) => console.log(err));
+
+    // Eng faol foydalanuvchilar
+    const member = new MemberService();
+    member
+      .getTopUsers()
+      .then((data) => setTopUsers(data))
+      .catch((err) => console.log(err));
   }, []);
 
   return (
@@ -49,7 +67,8 @@ export default function HomePage({ onAdd }: HomePageProps) {
       <Collections />
       <NewProducts onAdd={onAdd} />
       <GiftBanner />
-      <PopularProducts onAdd={onAdd} />
+      <BestSellers onAdd={onAdd} />
+      <TopUsers />
       <Newsletter />
     </div>
   );

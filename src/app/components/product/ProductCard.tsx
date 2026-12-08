@@ -6,6 +6,7 @@ import { collectionLabel, formatPrice, imageUrl } from "../../../lib/format";
 interface ProductCardProps {
   product: Product;
   onAdd: (item: CartItem) => void;
+  badge?: string; // masalan "New" yoki "No. 1"
 }
 
 /**
@@ -13,7 +14,7 @@ interface ProductCardProps {
  * chap tepada brend® + nom, o'ng tepada hajm / kolleksiya,
  * o'rtada flakon, pastda narx va "Add to bag".
  */
-export default function ProductCard({ product, onAdd }: ProductCardProps) {
+export default function ProductCard({ product, onAdd, badge }: ProductCardProps) {
   const history = useHistory();
   const soldOut = product.productLeftCount <= 0;
 
@@ -32,6 +33,12 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
           {collectionLabel(product.productCollection)}
         </p>
       </header>
+
+      {badge && (
+        <span className="absolute left-5 top-16 border border-ink px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] sm:left-6">
+          {badge}
+        </span>
+      )}
 
       <button
         type="button"

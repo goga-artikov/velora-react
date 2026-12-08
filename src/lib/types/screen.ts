@@ -12,6 +12,7 @@ export interface AppRootState {
 export interface HomePageState {
   popularProducts: Product[];
   newProducts: Product[];
+  bestSellers: Product[];
   topUsers: Member[];
 }
 

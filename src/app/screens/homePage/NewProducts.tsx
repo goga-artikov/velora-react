@@ -1,24 +1,28 @@
-import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { createSelector } from "reselect";
 import { retrieveNewProducts } from "./selector";
 import { Product } from "../../../lib/types/product";
 import { CartItem } from "../../../lib/types/search";
 import ProductCard from "../../components/product/ProductCard";
+import SectionHeading from "../../components/product/SectionHeading";
 
 const newProductsRetriever = createSelector(retrieveNewProducts, (newProducts) => ({ newProducts }));
 
+const NEW_DAYS = 30; // shu kundan yangi parfyumlarga "New" belgisi
+
+/** FRESH: eng yangi parfyumlar (createdAt bo'yicha) */
 export default function NewProducts({ onAdd }: { onAdd: (item: CartItem) => void }) {
   const { newProducts } = useSelector(newProductsRetriever);
+  const isNew = (product: Product) =>
+    Date.now() - new Date(product.createdAt).getTime() < NEW_DAYS * 24 * 60 * 60 * 1000;
 
   return (
     <section className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:py-28">
-      <div className="mb-10 flex items-end justify-between gap-6">
-        <h2 className="display text-5xl sm:text-6xl">The collection</h2>
-        <Link to="/products" className="link-quiet shrink-0">
-          View all
-        </Link>
-      </div>
+      <SectionHeading
+        title="Fresh arrivals"
+        note="The newest perfumes on our shelves."
+        link={{ to: "/products", label: "View all" }}
+      />
 
       {newProducts.length === 0 ? (
         <p className="border-t border-line py-16 text-center text-stone">
@@ -27,7 +31,7 @@ export default function NewProducts({ onAdd }: { onAdd: (item: CartItem) => void
       ) : (
         <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {newProducts.map((product: Product) => (
-            <ProductCard key={product._id} product={product} onAdd={onAdd} />
+            <ProductCard key={product._id} product={product} onAdd={onAdd} badge={isNew(product) ? "New" : undefined} />
           ))}
         </div>
       )}

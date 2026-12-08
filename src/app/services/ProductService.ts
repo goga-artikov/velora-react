@@ -27,6 +27,22 @@ class ProductService {
   }
 
   /**
+   * Roli: Eng ko'p sotilgan parfyumlarni olish (to'langan va yetkazilgan buyurtmalar bo'yicha).
+   */
+  public async getBestSellers(limit: number = 4): Promise<Product[]> {
+    try {
+      const url = `${this.path}/product/best-sellers?limit=${limit}`;
+      const result = await axios.get(url);
+      console.log("getBestSellers:", result);
+
+      return result.data;
+    } catch (err) {
+      console.log("Error, getBestSellers:", err);
+      throw err;
+    }
+  }
+
+  /**
    * Roli: Bitta mahsulot tafsilotlarini uning 'productId' si orqali serverdan olish.
    * withCredentials: true — ko'rishlar soni (views) va auth cookies hisoblanishi uchun kerak.
    */
