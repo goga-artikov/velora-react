@@ -22,3 +22,8 @@ export const retrieveTopUsers = createSelector(
   selectHomePage,
   (HomePage) => HomePage.topUsers,
 );
+
+export const retrieveAnorSizes = createSelector(
+  selectHomePage,
+  (HomePage) => HomePage.anorSizes,
+);

@@ -16,6 +16,14 @@ npm run dev               # http://localhost:3000
 
 Backend ham ishlab turishi kerak (`npm run start:dev`), bazada parfyumlar bo'lishi uchun backend'da bir marta `npm run seed`.
 
+## Anor 3D hikoyasi
+
+Bosh sahifa `AnorStory.tsx` bilan boshlanadi: Three.js flakoni scroll bilan ochiladi, purkaydi va qismlarga ajraladi.
+Hajm va narxlar bazadagi **Velora Anor** atiridan olinadi, shuning uchun backend'da bir marta `npm run seed -- Anor`.
+
+Eski "Velora" hero (GSAP) `Hero.tsx` da turibdi. Qaytarish uchun `homePage/index.tsx` da
+`<AnorStory onAdd={onAdd} />` o'rniga `<Hero />` yozing.
+
 ## Tuzilma
 
 ```
@@ -33,10 +41,11 @@ src/
       hooks/               useBasket, useGlobals
       footer/
     screens/
-      homePage/            Hero, Featured, Collections, NewProducts, GiftBanner, PopularProducts, Newsletter
+      homePage/            AnorStory (3D hikoya), Featured, Collections, NewProducts, GiftBanner, PopularProducts, Newsletter
       productsPage/        Products (filtr, qidiruv, sahifalash), ChosenProduct
       ordersPage/          To pay / On the way / Delivered
       userPage/            profil va sozlamalar
   lib/                     config, enums, types, sweetAlert, format
+    anor/                  3D hikoya: story (scroll hisobi), bottle (flakon), particles, scene (kadrlar)
   css/index.css            Tailwind + dizayn tokenlari
 ```

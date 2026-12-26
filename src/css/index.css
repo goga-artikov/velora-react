@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Anor hikoyasi uchun shartlar */
+@custom-variant gl (&:where([data-gl="true"] *)); /* 3D tayyor bo'lganda */
+@custom-variant tall (@media (max-aspect-ratio: 11/10)); /* telefon: flakon tepada, matn pastda */
+@custom-variant land (@media (min-aspect-ratio: 11/10)); /* kompyuter: flakon va matn yonma-yon */
+@custom-variant short (@media (max-height: 500px)); /* yonboshlatilgan telefon */
+
 /* ============================================================
    VELORA — dizayn tokenlari (ÉTHER uslubi)
    Oq-kulrang qog'oz, qora siyoh, nozik serif sarlavhalar,
@@ -19,6 +25,12 @@
   --color-umber: #5a3420;     /* jigarrang aksent */
   --color-ember: #b8642a;
   --color-mist: #9fb7d1;      /* havorang aksent */
+
+  /* Anor hikoyasi (bo'lim fonlari: lib/anor/story.ts) */
+  --font-anor: "Belleza", "Noto Sans KR", Optima, Candara, sans-serif;
+  --color-anor-ink: #43061a;
+  --color-anor-pale: #ffeae4;
+  --color-anor-garnet: #8c0f33;
 }
 
 @layer base {
@@ -89,6 +101,41 @@
   }
   .spec-row > dt {
     @apply text-stone;
+  }
+
+  /* Anor: flakon qismining nomi va unga boradigan chiziq (joyini lib/anor/scene.ts yangilaydi) */
+  @media (min-aspect-ratio: 11/10) {
+    [data-gl="true"] .anor-part {
+      position: absolute;
+      top: 0;
+      left: calc(50% + var(--to, 17vw));
+      width: min(23vw, 250px);
+      opacity: 0;
+    }
+    [data-gl="true"] .anor-part::before {
+      content: "";
+      position: absolute;
+      top: 0.95rem;
+      right: calc(100% + 12px);
+      width: calc(var(--to, 17vw) - var(--from, 0px) - 12px);
+      height: 2px;
+      background: currentColor;
+    }
+    [data-gl="true"] .anor-part-left {
+      left: auto;
+      right: calc(50% + var(--to, 17vw));
+      text-align: right;
+    }
+    [data-gl="true"] .anor-part-left::before {
+      right: auto;
+      left: calc(100% + 12px);
+    }
+  }
+  @media (max-aspect-ratio: 11/10) {
+    .anor-part {
+      opacity: 1 !important;
+      transform: none !important;
+    }
   }
 
   /* Shovqin (film grain) teksturasi */

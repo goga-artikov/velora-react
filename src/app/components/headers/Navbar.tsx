@@ -36,6 +36,7 @@ export default function Navbar(props: NavbarProps) {
   const { t } = useTranslation();
   const history = useHistory();
   const [scrolled, setScrolled] = useState<boolean>(false);
+  const [heroText, setHeroText] = useState<string>("paper"); // hero bo'limining matn rangi
   const [basketOpen, setBasketOpen] = useState<boolean>(false);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [accountOpen, setAccountOpen] = useState<boolean>(false);
@@ -47,6 +48,11 @@ export default function Navbar(props: NavbarProps) {
     const onScroll = () => {
       const hero = document.querySelector("[data-hero]");
       setScrolled(hero ? hero.getBoundingClientRect().bottom <= 64 : window.scrollY > 40);
+      // menyu ostida turgan bo'lim: och fonda to'q, to'q fonda och yozuv
+      const under = [...(hero?.querySelectorAll<HTMLElement>("[data-text]") ?? [])]
+        .filter((section) => section.getBoundingClientRect().top <= 32)
+        .pop();
+      setHeroText(under?.dataset.text ?? "paper");
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -65,7 +71,7 @@ export default function Navbar(props: NavbarProps) {
 
   const overHero = transparent && !scrolled && !menuOpen;
   const bagCount = cartItems.reduce((count, item) => count + item.quantity, 0);
-  const tone = overHero ? "text-paper" : "text-ink";
+  const tone = !overHero ? "text-ink" : heroText === "ink" ? "text-anor-ink" : "text-paper";
 
   const links = [
     { to: "/", label: t("nav.home"), exact: true, show: true },
