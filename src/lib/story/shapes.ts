@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { Ingredient, ShapeName } from "./ingredients";
+import { Ingredient, IngredientKey, INGREDIENTS, ShapeName } from "./ingredients";
 import { turn } from "./parts";
 import { step } from "./scroll";
 
@@ -235,7 +235,7 @@ function sliceTexture(color: string): THREE.CanvasTexture {
 }
 
 /** Nota -> tayyor geometriya + material */
-export function createIngredient({ shape, color }: Ingredient) {
+function createIngredient({ shape, color }: Ingredient) {
   const { size = 1, rough = 0.5, coat = 0, glow = 0.2, double, facets, soft, painted } = SURFACES[shape];
   const tint = new THREE.Color(color);
   const make = (map?: THREE.Texture) =>
@@ -257,9 +257,43 @@ export function createIngredient({ shape, color }: Ingredient) {
     });
   // silindrning yon tomoni, usti va osti alohida material oladi
   const material: THREE.Material | THREE.Material[] =
-    shape === "slice" ? [make(), make(sliceTexture(color)), make(sliceTexture(color))] : make();
+    shape === "slice" ? [make(), ...Array(2).fill(make(sliceTexture(color)))] : make();
   return { geometry: SHAPES[shape](), material, size };
 }
+
+export type IngredientMesh = ReturnType<typeof createIngredient>;
+
+/**
+ * Notalar ombori: har bir nota bir marta yasaladi va atirlar orasida umumiy ishlatiladi.
+ * Atir almashganda qaytadan yasalmaydi, shuning uchun sahifa qotmaydi.
+ */
+export function createPantry() {
+  const ready = new Map<IngredientKey, IngredientMesh>();
+  return {
+    get: (key: IngredientKey): IngredientMesh => {
+      let item = ready.get(key);
+      if (!item) ready.set(key, (item = createIngredient(INGREDIENTS[key])));
+      return item;
+    },
+    /** Har bir shakldan bittadan: ularning shader'larini oldindan tayyorlash uchun */
+    samples: (): IngredientKey[] => {
+      const seen = new Set<ShapeName>();
+      return (Object.keys(INGREDIENTS) as IngredientKey[]).filter((key) => {
+        const { shape } = INGREDIENTS[key];
+        return !seen.has(shape) && !!seen.add(shape);
+      });
+    },
+    dispose: () =>
+      ready.forEach(({ geometry, material }) => {
+        geometry.dispose();
+        [material].flat().forEach((m) => {
+          (m as THREE.MeshPhysicalMaterial).map?.dispose();
+          m.dispose();
+        });
+      }),
+  };
+}
+export type Pantry = ReturnType<typeof createPantry>;
 
 /** Polda qanday yotadi: yassi narsalar yotqiziladi */
 export const isFlat = (shape: ShapeName): boolean =>

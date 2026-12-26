@@ -5,6 +5,7 @@ import { createPhotoBottle } from "./photo-bottle";
 import { Cloud, createClouds, createMist, createSpill } from "./particles";
 import { Bottle, createRandom, createShadowMaterial, createStudioLight } from "./parts";
 import { clamp, isLight, LAST, mix, step, Story } from "./scroll";
+import { createPantry } from "./shapes";
 
 /**
  * HIKOYA SAHNASI: Three.js qismi. React faqat to'rtta narsani aytadi:
@@ -94,8 +95,9 @@ function createBackdrop() {
   return { mesh, uniforms };
 }
 
-/** Geometriya, material va teksturalarni videokarta xotirasidan bo'shatish */
-function release(root: THREE.Object3D) {
+/** Geometriya, material va teksturalarni videokarta xotirasidan bo'shatish.
+ *  keep(material) true qaytarsa material qoladi (shader'i keyingi atirga kerak bo'ladi) */
+function release(root: THREE.Object3D, keep: (material: THREE.Material) => boolean = () => false) {
   root.traverse((item) => {
     const mesh = item as THREE.Mesh;
     if (!mesh.geometry) return;
@@ -104,7 +106,7 @@ function release(root: THREE.Object3D) {
       const material = m as THREE.MeshPhysicalMaterial;
       material.map?.dispose();
       material.emissiveMap?.dispose();
-      material.dispose();
+      if (!keep(material)) material.dispose();
     });
     if (item instanceof THREE.InstancedMesh) item.dispose();
   });
@@ -132,6 +134,7 @@ export function createStoryScene({ host, dragArea, parts, story: firstStory, sti
   key.position.set(-4, 6, 6);
   scene.add(key);
 
+  const pantry = createPantry();
   const backdrop = createBackdrop();
   const mist = createMist(createRandom(7));
   const rig = new THREE.Group(); // flakon + soya + poldagi donalar
@@ -150,23 +153,26 @@ export function createStoryScene({ host, dragArea, parts, story: firstStory, sti
   let waiting: Content | null = null; // yuklangan, lekin hali sahnaga chiqmagan
   let request = 0; // tez-tez bosilsa faqat oxirgi so'rov hisobga olinadi
   let loading = false;
+  let warm = false;
+  let quality = 1; // 1 = to'liq aniqlik, sekin qurilmada kamayadi
   let side = 1;
   let direction = 1;
   const colors = Array.from({ length: LAST + 1 }, () => new THREE.Color());
   const targets = colors.map(() => new THREE.Color());
   // "now" qiymatlari scroll'ga yumshoq ergashadi. shown: 0 = chetda, 1 = sahnada
   const now = { stage: story.stage, q1: story.q[1], q4: story.q[4], size: 1, drag: 0, spin: 0, shown: 0 };
-  const view = { width: 0, height: 0, tall: false, unit: 1 }; // unit: ekran balandligi 3D birlikda
+  const view = { width: 0, height: 0, tall: false, unit: 1, ratio: 0 }; // unit: ekran balandligi 3D birlikda
   const v = new THREE.Vector3();
   const o = new THREE.Object3D();
 
   const fit = () => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
-    if (!width || !height || (width === view.width && height === view.height)) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5) * quality; // aniqlik: qurilma kuchiga qarab
+    if (!width || !height || (width === view.width && height === view.height && ratio === view.ratio)) return;
     const half = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    Object.assign(view, { width, height, tall: width / height < 1.1, unit: 2 * (DISTANCE + 0.02) * half });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75)); // telefon qizib ketmasin
+    Object.assign(view, { width, height, ratio, tall: width / height < 1.1, unit: 2 * (DISTANCE + 0.02) * half });
+    renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.position.set(0, 0.75, DISTANCE);
@@ -177,17 +183,46 @@ export function createStoryScene({ host, dragArea, parts, story: firstStory, sti
   };
 
   /* ---------- Atirni almashtirish ---------- */
+  // Shader (videokarta dasturi) yasash eng sekin ish. Har bir turdagi materialdan bittasini saqlab
+  // qolamiz: Three.js tayyor shader'ni keyingi flakonga qayta ishlatadi.
+  const kept = new Map<string, THREE.Material>();
+  const keep = (material: THREE.Material): boolean => {
+    const m = material as THREE.MeshPhysicalMaterial;
+    const kind = [m.type, !!m.map, m.side, m.transparent, m.alphaTest > 0, m.clearcoat > 0, m.transmission > 0].join();
+    if (!kept.has(kind)) kept.set(kind, material);
+    return kept.get(kind) === material;
+  };
   const remove = (old: Content) => {
     rig.remove(old.bottle.group);
-    release(old.bottle.group);
+    release(old.bottle.group, keep);
+    // notalarning shakli va materiali omborda (pantry) qoladi, faqat nusxalarini o'chiramiz
     old.clouds.forEach(({ mesh }) => {
       scene.remove(mesh);
-      release(mesh);
+      mesh.dispose();
     });
     if (old.spill) {
       rig.remove(old.spill.mesh, old.spill.shade);
-      release(old.spill.mesh);
-      old.spill.shade.dispose(); // geometriya va material umumiy, ularga tegmaymiz
+      old.spill.mesh.dispose();
+      old.spill.shade.dispose();
+    }
+  };
+
+  /** Sahnaga chiqishidan oldin shader'larini fonda tayyorlash: ekranda qotish bo'lmasin */
+  const prepare = async (next: Content) => {
+    const group = new THREE.Group();
+    const shown = [next.bottle.group, ...next.clouds.map((c) => c.mesh), ...(next.spill ? [next.spill.mesh, next.spill.shade] : [])];
+    group.add(...shown);
+    await renderer.compileAsync(group, camera, scene);
+    group.remove(...shown);
+  };
+  /** Qolgan nota shakllari ham bo'sh vaqtda bittadan tayyorlab qo'yiladi */
+  const warmUp = async () => {
+    await renderer.compileAsync(scene, camera);
+    for (const key of pantry.samples()) {
+      await new Promise((done) => setTimeout(done, 60));
+      if (disposed) return;
+      const { geometry, material } = pantry.get(key);
+      await renderer.compileAsync(new THREE.InstancedMesh(geometry, material, 1), camera, scene);
     }
   };
   const install = (next: Content) => {
@@ -221,12 +256,17 @@ export function createStoryScene({ host, dragArea, parts, story: firstStory, sti
         ? Promise.resolve(createAnorBottle())
         : createPhotoBottle(image, look.shape, renderer.capabilities.getMaxAnisotropy());
     return bottle
-      .then((made) => {
+      .then(async (made) => {
         const next: Content = {
           bottle: made,
-          clouds: (look.notes ?? []).flatMap((notes, i) => createClouds(notes, i + 1, random)),
-          spill: look.notes ? createSpill(look.notes[0][0], floor, shadowMaterial, random) : null,
+          clouds: (look.notes ?? []).flatMap((notes, i) => createClouds(pantry, notes, i + 1, random)),
+          spill: look.notes ? createSpill(pantry, look.notes[0][0], floor, shadowMaterial, random) : null,
         };
+        await prepare(next);
+        if (!warm) {
+          warm = true;
+          warmUp().catch(() => undefined);
+        }
         if (id !== request || disposed) {
           remove(next); // bu orada boshqa atir tanlangan
           return true;
@@ -410,18 +450,48 @@ export function createStoryScene({ host, dragArea, parts, story: firstStory, sti
   /* ---------- Kadrlar aylanasi: faqat ko'rinib turganda ishlaydi ---------- */
   let frame = 0;
   let last = 0;
+  let previous = 0;
+  let active = 0; // oxirgi harakat vaqti (scroll, surish, atir almashishi)
   let visible = true;
   let disposed = false;
+
+  // Kadrlar sekin chiqsa aniqlikni biroz pasaytiramiz. Foyda bermasa (masalan telefon tejash
+  // rejimida 30 kadrga cheklangan bo'lsa) eski holiga qaytarib, boshqa tegmaymiz.
+  const pace = { frames: 0, time: 0, before: 0, done: false };
+  const watchPace = (gap: number) => {
+    if (pace.done || loading || waiting || gap > 250) return;
+    pace.frames++;
+    pace.time += gap;
+    if (pace.frames < 45) return;
+    const average = pace.time / pace.frames;
+    pace.frames = pace.time = 0;
+    if (pace.before && average > pace.before * 0.92) {
+      quality /= 0.8;
+      pace.done = true;
+    } else if (average > 21 && quality > 0.6) {
+      pace.before = average;
+      quality *= 0.8;
+    } else pace.before = 0;
+  };
+
   const loop = (ms: number) => {
-    const dt = Math.min(0.05, (ms - last) / 1000);
-    last = ms;
-    draw(ms / 1000, still ? 1 : dt);
+    if (previous) watchPace(ms - previous);
+    previous = ms;
+    // hech narsa bo'lmayotganda sekin suzish uchun 30 kadr yetadi: noutbuk qizimaydi
+    const calm = !still && !held && !loading && !waiting && now.shown > 0.99 && ms - active > 1200;
+    if (!calm || ms - last > 30) {
+      const dt = Math.min(0.05, (ms - last) / 1000);
+      last = ms;
+      draw(ms / 1000, still ? 1 : dt);
+    }
     // "kamroq harakat"da kadr faqat kerak bo'lganda: scroll, hajm yoki atir almashganda
     frame = (still && !waiting) || !visible ? 0 : requestAnimationFrame(loop);
   };
   const kick = () => {
+    active = performance.now();
     if (!frame && visible && !disposed) {
-      last = performance.now();
+      last = active;
+      previous = 0;
       frame = requestAnimationFrame(loop);
     }
   };
@@ -480,7 +550,10 @@ export function createStoryScene({ host, dragArea, parts, story: firstStory, sti
       window.removeEventListener("pointercancel", onUp);
       window.removeEventListener("resize", kick);
       if (waiting) remove(waiting);
+      if (content) remove(content);
       release(scene);
+      pantry.dispose();
+      kept.forEach((material) => material.dispose());
       scene.environment?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

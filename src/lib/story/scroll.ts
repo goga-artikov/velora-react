@@ -24,18 +24,37 @@ export const smooth = (t: number): number => t * t * (3 - 2 * t);
 /** x a dan b ga borguncha 0 dan 1 ga yumshoq o'sadi */
 export const step = (a: number, b: number, x: number): number => smooth(clamp((x - a) / (b - a)));
 
-export const readStory = (sections: HTMLElement[]): Story => {
+/** Bo'limlarning joyi. Faqat o'lcham o'zgarganda qayta o'lchanadi, har scroll'da emas */
+export interface Layout {
+  sections: { top: number; height: number; room: number }[];
+  bottom: number; // hikoyaning oxiri
+  vh: number;
+}
+
+export const measureStory = (root: HTMLElement, sections: HTMLElement[]): Layout => {
   const vh = window.innerHeight;
+  const y = window.scrollY;
+  return {
+    vh,
+    bottom: root.getBoundingClientRect().bottom + y,
+    sections: sections.map((section) => {
+      const rect = section.getBoundingClientRect();
+      const copy = section.querySelector<HTMLElement>("[data-copy]");
+      return { top: rect.top + y, height: rect.height, room: copy ? copy.offsetTop / vh : 0.5 };
+    }),
+  };
+};
+
+export const readStory = ({ sections, vh }: Layout): Story => {
+  const y = window.scrollY;
   const story: Story = { top: [], q: [], stage: 0, room: [], vh };
 
-  sections.forEach((section, i) => {
-    const rect = section.getBoundingClientRect();
-    story.top[i] = rect.top / vh;
-    story.q[i] = clamp(-rect.top / Math.max(1, rect.height - vh));
-    const copy = section.querySelector<HTMLElement>("[data-copy]");
-    story.room[i] = copy ? copy.offsetTop / vh : 0.5;
+  sections.forEach(({ top, height, room }, i) => {
+    story.top[i] = (top - y) / vh;
+    story.q[i] = clamp((y - top) / Math.max(1, height - vh));
+    story.room[i] = room;
     // bo'lim ekranga kirib bo'lgach stage 1 ga oshadi
-    if (i > 0) story.stage += smooth(1 - clamp(rect.top / vh));
+    if (i > 0) story.stage += smooth(1 - clamp(story.top[i]));
   });
 
   return story;

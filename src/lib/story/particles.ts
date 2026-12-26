@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { IngredientKey, INGREDIENTS } from "./ingredients";
-import { createIngredient, isFlat } from "./shapes";
+import { isFlat, Pantry } from "./shapes";
 import { mix } from "./scroll";
 
 /**
@@ -28,10 +28,10 @@ export interface Cloud {
 }
 
 /** Bitta bo'limning notalari: ikkita bo'lsa aralash uchadi */
-export function createClouds(notes: IngredientKey[], section: number, random: () => number): Cloud[] {
+export function createClouds(pantry: Pantry, notes: IngredientKey[], section: number, random: () => number): Cloud[] {
   const total = 42;
   return notes.map((key, n) => {
-    const { geometry, material, size } = createIngredient(INGREDIENTS[key]);
+    const { geometry, material, size } = pantry.get(key);
     const count = Math.ceil(total / notes.length);
     const mesh = new THREE.InstancedMesh(geometry, material, count);
     mesh.frustumCulled = false;
@@ -53,9 +53,9 @@ export function createClouds(notes: IngredientKey[], section: number, random: ()
 }
 
 /** Flakon yonida polga to'kilgan nota va uning soyasi */
-export function createSpill(key: IngredientKey, floor: THREE.BufferGeometry, shadow: THREE.Material, random: () => number) {
+export function createSpill(pantry: Pantry, key: IngredientKey, floor: THREE.BufferGeometry, shadow: THREE.Material, random: () => number) {
   const { shape } = INGREDIENTS[key];
-  const { geometry, material, size } = createIngredient(INGREDIENTS[key]);
+  const { geometry, material, size } = pantry.get(key);
   // flakon atrofida: old tomonda siyrak, o'ngda ko'proq [x, z]
   const places = [
     [-1.55, 0.9], [-1.1, 1.35], [0.25, 1.6], [1.1, 1.55], [1.45, 1.05], [1.8, 0.4],

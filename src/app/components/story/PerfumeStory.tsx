@@ -7,7 +7,7 @@ import { CartItem } from "../../../lib/types/search";
 import { collectionLabel, formatPrice, imageUrl, PerfumeGroup } from "../../../lib/format";
 import { fieldsOf, lookOf } from "../../../lib/story/perfumes";
 import { IngredientKey } from "../../../lib/story/ingredients";
-import { clamp, formatClock, isLight, LAST, mix, readStory, smooth } from "../../../lib/story/scroll";
+import { clamp, formatClock, isLight, LAST, measureStory, mix, readStory, smooth } from "../../../lib/story/scroll";
 import type { StoryScene } from "../../../lib/story/scene";
 
 // Hid bosqichlari: atir sepilgandan beri o'tgan daqiqalar (boshi, oxiri)
@@ -74,6 +74,7 @@ export default function PerfumeStory({ perfumes, startVolume, onAdd }: PerfumeSt
   const sceneRef = useRef<StoryScene | null>(null);
   const clockRefs = useRef<(HTMLOutputElement | null)[]>([]);
   const directionRef = useRef<1 | -1>(1);
+  const measureRef = useRef<() => void>(() => undefined);
   const [is3D, setIs3D] = useState<boolean>(false); // 3D tayyor bo'ldimi
   const [index, setIndex] = useState<number>(0);
   const [volume, setVolume] = useState<number>(startVolume ?? 50);
@@ -95,24 +96,44 @@ export default function PerfumeStory({ perfumes, startVolume, onAdd }: PerfumeSt
     const parts = [...root.querySelectorAll<HTMLElement>("[data-part]")];
     let closed = false;
 
-    const onScroll = () => {
-      const story = readStory(sections);
+    let layout = measureStory(root, sections);
+    let frame = 0;
+    const faded: number[] = [];
+
+    const update = () => {
+      frame = 0;
+      const story = readStory(layout);
       STAGES.forEach(({ from, to }, i) => {
         const clock = clockRefs.current[i];
-        if (clock) clock.textContent = formatClock(mix(from, to, story.q[i + 1]));
+        const time = formatClock(mix(from, to, story.q[i + 1]));
+        if (clock && clock.textContent !== time) clock.textContent = time;
       });
       // matn menyuga yetmasdan eriydi
       if (sceneRef.current)
         sections.forEach((section, i) => {
-          const below = i < LAST ? story.top[i + 1] : root.getBoundingClientRect().bottom / story.vh;
-          const pin = section.firstElementChild as HTMLElement;
-          pin.style.opacity = String(smooth(clamp((below - 0.45) / 0.4)));
+          const below = i < LAST ? story.top[i + 1] : (layout.bottom - window.scrollY) / story.vh;
+          const opacity = smooth(clamp((below - 0.45) / 0.4));
+          if (faded[i] === opacity) return; // o'zgarmagan bo'lsa brauzerni bezovta qilmaymiz
+          faded[i] = opacity;
+          (section.firstElementChild as HTMLElement).style.opacity = String(opacity);
         });
       sceneRef.current?.update(story);
     };
+    // bir kadrda ko'pi bilan bir marta hisoblaymiz
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const measure = () => {
+      layout = measureStory(root, sections);
+      onScroll();
+    };
+    measureRef.current = measure;
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", measure);
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    document.fonts.ready.then(() => !closed && measure());
 
     import("../../../lib/story/scene")
       .then(({ createStoryScene }) => {
@@ -121,7 +142,7 @@ export default function PerfumeStory({ perfumes, startVolume, onAdd }: PerfumeSt
           host: stageRef.current!,
           dragArea: root,
           parts,
-          story: readStory(sections),
+          story: readStory(layout),
           still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
         });
         setIs3D(!!sceneRef.current);
@@ -131,8 +152,10 @@ export default function PerfumeStory({ perfumes, startVolume, onAdd }: PerfumeSt
 
     return () => {
       closed = true;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", measure);
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
@@ -145,6 +168,7 @@ export default function PerfumeStory({ perfumes, startVolume, onAdd }: PerfumeSt
     sceneRef.current
       ?.show({ look, image: imageUrl(product.productImages[0]), direction: directionRef.current })
       .then((done) => current && setFlat(!done));
+    measureRef.current(); // yangi nom uzunroq bo'lsa matn joyi o'zgaradi
     window.dispatchEvent(new Event("scroll")); // menyu yozuvi yangi fon rangiga moslashsin
     return () => {
       current = false;

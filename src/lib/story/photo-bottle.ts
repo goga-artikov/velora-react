@@ -13,8 +13,8 @@ import { clamp } from "./scroll";
  * Qopqoq chizig'i ma'lum bo'lsa (cap), u alohida bo'lak bo'ladi va ochiladi.
  */
 
-const ROWS = 260; // rasm nechta qatorga bo'linadi
-const SIDES = 40; // yarim aylanadagi bo'laklar
+const ROWS = 200; // rasm nechta qatorga bo'linadi
+const SIDES = 30; // yarim aylanadagi bo'laklar
 const HEIGHT = 3.35; // sahnadagi balandligi
 const MAX_WIDTH = 2.55;
 export const FLOOR = -1.05;
@@ -29,7 +29,8 @@ const loadImage = (url: string): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
     const image = new Image();
     image.crossOrigin = "anonymous"; // WebGL uchun backend CORS ruxsati kerak (app.ts da cors() uploads'dan oldin)
-    image.onload = () => resolve(image);
+    // decode(): rasm alohida oqimda ochiladi, sahifa qotmaydi
+    image.onload = () => image.decode().then(() => resolve(image), () => resolve(image));
     image.onerror = () => reject(new Error(`Rasm yuklanmadi: ${url}`));
     // oddiy <img> yuklab qo'ygan (CORS'siz) nusxa keshdan olinmasin
     image.src = `${url}${url.includes("?") ? "&" : "?"}for=3d`;
