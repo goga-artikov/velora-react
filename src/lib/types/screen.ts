@@ -14,7 +14,7 @@ export interface HomePageState {
   newProducts: Product[];
   bestSellers: Product[];
   topUsers: Member[];
-  anorSizes: Product[]; // bosh sahifadagi 3D atirning hajmlari (30/50/100 ml)
+  storyProducts: Product[]; // bosh sahifadagi 3D hikoya uchun hamma atirlar
 }
 
 /** PRODUCTS PAGE **/

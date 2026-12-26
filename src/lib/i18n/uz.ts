@@ -1,4 +1,5 @@
 import { Dictionary } from "./en";
+import { notesIn } from "./notes";
 
 // O'zbekcha matnlar (kalitlar en.ts bilan bir xil)
 const uz: Dictionary = {
@@ -84,28 +85,25 @@ const uz: Dictionary = {
     quote: "Hid so'zdan uzoqroq qoladi.",
     sub: "Dior, Chanel, Creed va Amouage. Original flakonlar, eshigingizgacha yetkaziladi.",
   },
-  anor: {
-    hero: "Ilk daqiqada sersuv anor, kechga borib iliq kahrabo. Bitta hid, terida o'n soat davomida ochiladi.",
+  story: {
+    and: " va ",
+    intro: "avval {{top}}, kechga borib {{base}}.",
     choose: "Hajmini tanlash",
     since: "sepilgandan beri",
-    topTitle: "Anor donasi va pushti murch",
-    topText: "Sepgan zahoti seziladi: nordon sharbat, ustidan yengil achchiqlik. Yarim soatda yumshaydi.",
-    heartTitle: "Atirgul va za'faron",
-    heartText: "Sharbat quriydi, gul ochiladi. Kunduzi atrofdagilar sizdan sezadigan hid aynan shu.",
-    baseTitle: "Kahrabo va sadr yog'ochi",
+    topTitle: "Birinchi notalar",
+    topText: "Sepgan zahoti seziladigan hid. Bu notalar odatda yarim soatda uchib ketadi.",
+    heartTitle: "Yurak notalari",
+    heartText: "Birinchi notalar uchib ketgach ochiladi. Atirning asosiy xarakteri shu.",
+    baseTitle: "Asos notalari",
     baseText: "Eng og'ir molekulalar oxirigacha qoladi. Kechqurun sharfingizdan keladigan hid shu.",
-    partsTitle: "To'rt qismdan iborat flakon",
-    cap: "Toj qopqoq",
-    capText: "Anor toji shaklidagi metall",
-    pump: "Purkagich",
-    pumpText: "Atirni mayda tumanga aylantiradi",
-    glass: "Qirrali shisha",
-    glassText: "Yigirma to'rtta tik qirra, og'ir tag",
-    juice: "Atir",
-    juiceText: "Eau de parfum: 30, 50 va 100 ml",
+    glance: "Bir qarashda",
+    from: "{{price}} dan",
     buyTitle: "Qaysi hajm sizga mos?",
-    added: "{{ml}} ml savatga qo'shildi",
+    added: "{{name}}, {{ml}} ml savatga qo'shildi",
+    next: "Keyingi atir",
+    all: "Hamma atirlar",
   },
+  notes: notesIn(1),
   featured: {
     eyebrow: "Bu mavsumning eng sevimlisi",
     collection: "Kolleksiya",

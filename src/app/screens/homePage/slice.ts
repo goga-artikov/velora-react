@@ -6,7 +6,7 @@ const initialState: HomePageState = {
   newProducts: [],
   bestSellers: [],
   topUsers: [],
-  anorSizes: [],
+  storyProducts: [],
 };
 
 const homePageSlice = createSlice({
@@ -25,13 +25,13 @@ const homePageSlice = createSlice({
     setTopUsers: (state, action) => {
       state.topUsers = action.payload;
     },
-    setAnorSizes: (state, action) => {
-      state.anorSizes = action.payload;
+    setStoryProducts: (state, action) => {
+      state.storyProducts = action.payload;
     },
   },
 });
 
-export const { setPopularProducts, setNewProducts, setBestSellers, setTopUsers, setAnorSizes } =
+export const { setPopularProducts, setNewProducts, setBestSellers, setTopUsers, setStoryProducts } =
   homePageSlice.actions;
 
 const HomePageReducer = homePageSlice.reducer;

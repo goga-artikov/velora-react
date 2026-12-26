@@ -23,7 +23,7 @@ export const retrieveTopUsers = createSelector(
   (HomePage) => HomePage.topUsers,
 );
 
-export const retrieveAnorSizes = createSelector(
+export const retrieveStoryProducts = createSelector(
   selectHomePage,
-  (HomePage) => HomePage.anorSizes,
+  (HomePage) => HomePage.storyProducts,
 );

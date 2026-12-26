@@ -1,4 +1,5 @@
 import { Dictionary } from "./en";
+import { notesIn } from "./notes";
 
 // Koreyscha matnlar (kalitlar en.ts bilan bir xil)
 const ko: Dictionary = {
@@ -84,28 +85,25 @@ const ko: Dictionary = {
     quote: "향은 말보다 오래 남습니다.",
     sub: "Dior, Chanel, Creed, Amouage. 정품 향수를 문 앞까지 배송합니다.",
   },
-  anor: {
-    hero: "처음엔 싱그러운 석류, 밤이 되면 따뜻한 앰버. 하나의 향이 피부 위에서 열 시간 동안 피어납니다.",
+  story: {
+    and: ", ",
+    intro: "처음엔 {{top}}, 저녁엔 {{base}}.",
     choose: "용량 고르기",
     since: "뿌린 뒤 지난 시간",
-    topTitle: "석류 알갱이와 핑크 페퍼",
-    topText: "뿌리는 순간 새콤한 과즙과 가벼운 매콤함이 느껴집니다. 삼십 분이 지나면 부드러워집니다.",
-    heartTitle: "장미와 사프란",
-    heartText: "과즙이 마르고 꽃이 피어납니다. 낮 동안 곁에 있는 사람들이 맡는 향입니다.",
-    baseTitle: "앰버와 시더우드",
+    topTitle: "첫 향",
+    topText: "뿌리는 순간 느껴지는 향입니다. 보통 삼십 분 안에 사라집니다.",
+    heartTitle: "중심 향",
+    heartText: "첫 향이 사라진 뒤 피어납니다. 이 향수의 성격을 보여 주는 향입니다.",
+    baseTitle: "잔향",
     baseText: "가장 무거운 분자가 끝까지 남습니다. 저녁에 스카프에서 나는 바로 그 향입니다.",
-    partsTitle: "네 부분으로 이루어진 보틀",
-    cap: "왕관 캡",
-    capText: "석류 꼭지를 본뜬 금속 캡",
-    pump: "분무기",
-    pumpText: "향수를 고운 안개로 바꿔 줍니다",
-    glass: "골진 유리",
-    glassText: "세로 골 스물네 개와 묵직한 바닥",
-    juice: "향수",
-    juiceText: "오 드 퍼퓸, 30, 50, 100 ml",
+    glance: "한눈에 보기",
+    from: "{{price}}부터",
     buyTitle: "어떤 용량이 좋을까요?",
-    added: "{{ml}} ml를 장바구니에 담았습니다",
+    added: "{{name}} {{ml}} ml를 장바구니에 담았습니다",
+    next: "다음 향수",
+    all: "모든 향수",
   },
+  notes: notesIn(2),
   featured: {
     eyebrow: "이번 시즌 가장 사랑받는 향",
     collection: "컬렉션",

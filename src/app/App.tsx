@@ -46,7 +46,7 @@ function App() {
   return (
     <>
       <Navbar
-        transparent={location.pathname === "/"}
+        transparent={location.pathname === "/" || /^\/products\/.+/.test(location.pathname)}
         cartItems={cartItems}
         onAdd={onAdd}
         onRemove={onRemove}

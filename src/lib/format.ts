@@ -23,6 +23,7 @@ export const isSamePerfume = (a: Product, b: Product): boolean =>
 export interface PerfumeGroup {
   product: Product; // kartada ko'rinadigani (eng kichik hajm)
   volumes: number[]; // mavjud hajmlar: [30, 50, 100]
+  sizes: Product[]; // shu hajmlarning o'zi, kichigidan kattasiga
 }
 
 /** Ro'yxatdagi bir xil atirlarni bitta kartaga yig'ish (tartib saqlanadi) */
@@ -35,6 +36,6 @@ export const groupPerfumes = (products: Product[]): PerfumeGroup[] => {
   });
   return groups.map(({ items }) => {
     const sorted = [...items].sort((a, b) => a.productVolume - b.productVolume);
-    return { product: sorted[0], volumes: sorted.map((p) => p.productVolume) };
+    return { product: sorted[0], volumes: sorted.map((p) => p.productVolume), sizes: sorted };
   });
 };

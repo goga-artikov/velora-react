@@ -1,3 +1,5 @@
+import { notesIn } from "./notes";
+
 // Inglizcha matnlar. Boshqa tillar ham aynan shu kalitlarga ega bo'lishi kerak.
 const en = {
   lang: { label: "Language", en: "English", uz: "O'zbekcha", ko: "한국어" },
@@ -82,28 +84,25 @@ const en = {
     quote: "A scent stays longer than a word.",
     sub: "Dior, Chanel, Creed and Amouage. Original bottles, delivered to your door.",
   },
-  anor: {
-    hero: "Juicy pomegranate in the first minute, warm amber by night. One scent that keeps opening on skin for ten hours.",
+  story: {
+    and: " and ",
+    intro: "{{top}} at first, {{base}} by evening.",
     choose: "Choose a size",
     since: "since you sprayed",
-    topTitle: "Pomegranate seed and pink pepper",
-    topText: "You smell it at once: tart juice with a light bite on top. It softens within half an hour.",
-    heartTitle: "Rose and saffron",
-    heartText: "The juice dries and the flower opens. This is what people near you notice through the day.",
-    baseTitle: "Amber and cedarwood",
+    topTitle: "The first notes",
+    topText: "What you smell the moment you spray. These notes usually fade within half an hour.",
+    heartTitle: "The heart",
+    heartText: "This opens once the first notes have gone. It is the character of the perfume.",
+    baseTitle: "The base",
     baseText: "The heaviest molecules stay to the end. This is what you find on your scarf in the evening.",
-    partsTitle: "A bottle in four parts",
-    cap: "Crown cap",
-    capText: "Metal, shaped like a pomegranate crown",
-    pump: "Atomiser",
-    pumpText: "Turns the perfume into a fine mist",
-    glass: "Fluted glass",
-    glassText: "Twenty-four upright flutes on a heavy base",
-    juice: "Perfume",
-    juiceText: "Eau de parfum in 30, 50 and 100 ml",
+    glance: "At a glance",
+    from: "from {{price}}",
     buyTitle: "Which size suits you?",
-    added: "{{ml}} ml added to your bag",
+    added: "{{name}}, {{ml}} ml added to your bag",
+    next: "Next perfume",
+    all: "All perfumes",
   },
+  notes: notesIn(0),
   featured: {
     eyebrow: "Most loved this season",
     collection: "Collection",

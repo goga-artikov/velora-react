@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useHistory } from "react-router-dom";
+import { Link, NavLink, useHistory, useLocation } from "react-router-dom";
 import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import Basket from "./Basket";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -35,6 +35,7 @@ export default function Navbar(props: NavbarProps) {
   const { authMember } = useGlobals();
   const { t } = useTranslation();
   const history = useHistory();
+  const location = useLocation();
   const [scrolled, setScrolled] = useState<boolean>(false);
   const [heroText, setHeroText] = useState<string>("paper"); // hero bo'limining matn rangi
   const [basketOpen, setBasketOpen] = useState<boolean>(false);
@@ -57,7 +58,7 @@ export default function Navbar(props: NavbarProps) {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [transparent]);
+  }, [transparent, location.pathname]);
 
   // Akkaunt menyusidan tashqariga bosilsa yopiladi
   useEffect(() => {
@@ -71,7 +72,7 @@ export default function Navbar(props: NavbarProps) {
 
   const overHero = transparent && !scrolled && !menuOpen;
   const bagCount = cartItems.reduce((count, item) => count + item.quantity, 0);
-  const tone = !overHero ? "text-ink" : heroText === "ink" ? "text-anor-ink" : "text-paper";
+  const tone = overHero && heroText === "paper" ? "text-paper" : "text-ink";
 
   const links = [
     { to: "/", label: t("nav.home"), exact: true, show: true },

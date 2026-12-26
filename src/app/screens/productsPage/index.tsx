@@ -12,13 +12,15 @@ export default function ProductsPage(props: ProductsPageProps) {
   const products = useRouteMatch();
 
   return (
-    <div className="products-page pt-16">
+    <div className="products-page">
       <Switch>
         <Route path={`${products.path}/:productId`}>
           <ChosenProduct onAdd={onAdd} />
         </Route>
         <Route path={`${products.path}`}>
-          <Products onAdd={onAdd} />
+          <div className="pt-16">
+            <Products onAdd={onAdd} />
+          </div>
         </Route>
       </Switch>
     </div>

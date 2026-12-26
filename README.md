@@ -16,13 +16,16 @@ npm run dev               # http://localhost:3000
 
 Backend ham ishlab turishi kerak (`npm run start:dev`), bazada parfyumlar bo'lishi uchun backend'da bir marta `npm run seed`.
 
-## Anor 3D hikoyasi
+## Atir hikoyasi (3D)
 
-Bosh sahifa `AnorStory.tsx` bilan boshlanadi: Three.js flakoni scroll bilan ochiladi, purkaydi va qismlarga ajraladi.
-Hajm va narxlar bazadagi **Velora Anor** atiridan olinadi, shuning uchun backend'da bir marta `npm run seed -- Anor`.
+Bosh sahifa va har bir mahsulot sahifasi `components/story/PerfumeStory.tsx` bilan ochiladi. Hamma atirda tartib bir xil:
+flakon, birinchi notalar, yurak, asos, bir qarashda, xarid. Bosh sahifada atirlar qatoridan istalgani tanlanadi.
 
-Eski "Velora" hero (GSAP) `Hero.tsx` da turibdi. Qaytarish uchun `homePage/index.tsx` da
-`<AnorStory onAdd={onAdd} />` o'rniga `<Hero />` yozing.
+- Flakon do'kondagi **rasmdan** 3D ga aylanadi (`lib/story/photo-bottle.ts`). Backend `/uploads` uchun CORS ruxsati berishi shart.
+- Har bir atirning rangi, notalari va qopqoq chizig'i: `lib/story/perfumes.ts`. Notalarning shakli va rangi: `ingredients.ts`, nomlari uch tilda: `lib/i18n/notes.ts`.
+- Admin paneldan qo'shilgan yangi atir ham ishlaydi: ranglari kolleksiyasidan olinadi, notalar o'rniga umumiy matn chiqadi. To'liq hikoya uchun `perfumes.ts` ga bitta qator qo'shing.
+
+Eski "Velora" hero (GSAP) `Hero.tsx` da turibdi. Qaytarish uchun `homePage/index.tsx` da `<PerfumeStory ... />` o'rniga `<Hero />` yozing.
 
 ## Tuzilma
 
@@ -37,15 +40,16 @@ src/
     components/
       headers/             Navbar, Basket (savat paneli)
       auth/                Login / Signup oynasi
-      product/             ProductCard, Hills (hero manzarasi)
+      product/             ProductCard, Hills (manzara)
+      story/               PerfumeStory (3D hikoya), PerfumePicker (atir tanlash qatori)
       hooks/               useBasket, useGlobals
       footer/
     screens/
-      homePage/            AnorStory (3D hikoya), Featured, Collections, NewProducts, GiftBanner, PopularProducts, Newsletter
+      homePage/            Featured, Collections, NewProducts, GiftBanner, PopularProducts, Newsletter
       productsPage/        Products (filtr, qidiruv, sahifalash), ChosenProduct
       ordersPage/          To pay / On the way / Delivered
       userPage/            profil va sozlamalar
   lib/                     config, enums, types, sweetAlert, format
-    anor/                  3D hikoya: story (scroll hisobi), bottle (flakon), particles, scene (kadrlar)
+    story/                 3D hikoya: scroll, perfumes, ingredients, shapes, photo-bottle, anor-bottle, scene
   css/index.css            Tailwind + dizayn tokenlari
 ```
